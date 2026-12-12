@@ -39,35 +39,20 @@ An S3 class of type torch_dann.
 Discriminant Adaptive Nearest Neighbor Classification with torch
 }
 \details{
-This is a torch implementation of Hastie and Tibshirani's
-\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}.
-It uses the same method as \code{dann::dann()}, with the same arguments and
-defaults, but processes test observations in batches on the CPU or a GPU.
-
-Precision is mixed and fixed. The costly passes over the training data
-(the neighborhood search, the neighborhood covariances and the DANN distance
-to every training row) run in float32, which GPUs run many times faster than
-float64. The matrix inversion, ill-conditioned neighborhoods and the final
-ranking of the k nearest neighbors use float64, except on MPS, which has
-none. Predictions therefore match dann's up to rounding: in testing, at
-least 99.9\% of rows had class probabilities within 1e-4 of dann's.
-
-Ties in distance are also broken differently from dann, so data with tied
-distances can give different predictions.
+This is a torch implementation of Hastie and Tibshirani's \href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}. It uses the same method as \code{dann::dann()},
+with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized. Float32 is used instead of float64. Ties or broken differently.
 }
 \examples{
 \donttest{
-if (dann_torch_available()) {
-  library(mlbench)
-  set.seed(1)
-  train <- as.data.frame(mlbench.circle(300, 2))
-  colnames(train) <- c("X1", "X2", "Y")
-  test <- as.data.frame(mlbench.circle(300, 2))
-  colnames(test) <- c("X1", "X2", "Y")
+library(torchdann)
+library(mlbench)
+library(dplyr)
 
-  model <- dann(Y ~ X1 + X2, train)
-  predict(model, test, "class")
-  predict(model, test, "prob")
-}
+set.seed(1)
+train <- mlbench.circle(300, 2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+dann(Y ~ X1 + X2, train)
 }
 }

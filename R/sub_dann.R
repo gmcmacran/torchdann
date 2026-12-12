@@ -147,6 +147,21 @@ sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5
 #' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#' y <- train$Y
+#' x <- train[, 1:2]
+#'
+#' sub_dann(x, y)
+#' }
 #' @export
 sub_dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                                 weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(x) / 2),
@@ -162,6 +177,21 @@ sub_dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(
 #' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#' y <- as.numeric(train$Y)
+#' x <- cbind(train$X1, train$X2)
+#'
+#' sub_dann(x, y)
+#' }
 #' @export
 sub_dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                             weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(x) / 2),
@@ -179,17 +209,16 @@ sub_dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #' @inherit sub_dann details
 #' @examples
 #' \donttest{
-#' if (dann_torch_available()) {
-#'   library(mlbench)
-#'   set.seed(1)
-#'   train <- as.data.frame(mlbench.2dnormals(300, cl = 2, sd = 0.5))
-#'   colnames(train) <- c("X1", "X2", "Y")
-#'   train$U1 <- runif(300)
-#'   train$U2 <- runif(300)
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
 #'
-#'   model <- sub_dann(Y ~ X1 + X2 + U1 + U2, train, numDim = 2)
-#'   predict(model, train, "class")
-#' }
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' sub_dann(Y ~ X1 + X2, train)
 #' }
 #' @export
 sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
@@ -207,6 +236,22 @@ sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor
 #' @param data A data frame containing the variables in the recipe.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#' library(recipes)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' rec_obj <- recipe(Y ~ X1 + X2, data = train)
+#'
+#' sub_dann(rec_obj, train)
+#' }
 #' @export
 sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
                             weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(data) / 2),
@@ -224,6 +269,28 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #' @param object A fitted model of class torch_sub_dann.
 #' @return A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
 #' @inherit sub_dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' dann_set_threads(2) # cran thread limit
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' test <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(test) <- c("X1", "X2", "Y")
+#'
+#' model <- sub_dann(Y ~ X1 + X2, train)
+#' predict(model, test, "class")
+#'
+#' predict(model, test, "prob")
+#' }
 #' @export
 predict.torch_sub_dann <- function(object, new_data, type = "class", ..., device = NULL, batch_size = NULL) {
   rlang::check_dots_empty()

@@ -17,3 +17,18 @@ The model, invisibly. Called for the side effect of printing.
 \description{
 Print torch_dann model
 }
+\examples{
+\donttest{
+library(torchdann)
+library(mlbench)
+library(dplyr)
+
+set.seed(1)
+train <- mlbench.circle(300, 2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+model <- dann(Y ~ X1 + X2, train)
+print(model)
+}
+}

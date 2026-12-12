@@ -130,11 +130,9 @@ the <- new.env(parent = emptyenv())
 #' it. It has no effect on GPU prediction.
 #' @examples
 #' \donttest{
-#' if (dann_torch_available()) {
-#'   previous <- dann_set_threads(2)
-#'   dann_get_threads()
-#'   dann_set_threads(previous)
-#' }
+#' previous <- dann_set_threads(2)
+#' dann_get_threads()
+#' dann_set_threads(previous)
 #' }
 #' @export
 dann_set_threads <- function(n = NULL) {

@@ -53,3 +53,20 @@ with \code{\link[fpc:ncoord]{fpc::ncoord()}}, exactly as in dann. Prediction pro
 \code{numDim} discriminant coordinates and runs the batched torch DANN kernel
 there. Use \code{dann::graph_eigenvalues()} to help choose \code{numDim}.
 }
+\examples{
+\donttest{
+library(torchdann)
+library(mlbench)
+library(dplyr)
+library(recipes)
+
+set.seed(1)
+train <- mlbench.circle(300, 2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+rec_obj <- recipe(Y ~ X1 + X2, data = train)
+
+sub_dann(rec_obj, train)
+}
+}

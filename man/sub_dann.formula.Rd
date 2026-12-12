@@ -55,16 +55,15 @@ there. Use \code{dann::graph_eigenvalues()} to help choose \code{numDim}.
 }
 \examples{
 \donttest{
-if (dann_torch_available()) {
-  library(mlbench)
-  set.seed(1)
-  train <- as.data.frame(mlbench.2dnormals(300, cl = 2, sd = 0.5))
-  colnames(train) <- c("X1", "X2", "Y")
-  train$U1 <- runif(300)
-  train$U2 <- runif(300)
+library(torchdann)
+library(mlbench)
+library(dplyr)
 
-  model <- sub_dann(Y ~ X1 + X2 + U1 + U2, train, numDim = 2)
-  predict(model, train, "class")
-}
+set.seed(1)
+train <- mlbench.circle(300, 2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+sub_dann(Y ~ X1 + X2, train)
 }
 }

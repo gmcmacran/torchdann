@@ -82,22 +82,8 @@ dann_bridge <- function(processed, k, neighborhood_size, epsilon, device, batch_
 #' @param batch_size Number of test observations processed at once. NULL (the default) picks one from the memory budget in `options(torchdann.memory_budget)`, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.
 #' @return An S3 class of type torch_dann.
 #' @details
-#' This is a torch implementation of Hastie and Tibshirani's
-#' [Discriminant Adaptive Nearest Neighbor
-#' Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf).
-#' It uses the same method as `dann::dann()`, with the same arguments and
-#' defaults, but processes test observations in batches on the CPU or a GPU.
-#'
-#' Precision is mixed and fixed. The costly passes over the training data
-#' (the neighborhood search, the neighborhood covariances and the DANN distance
-#' to every training row) run in float32, which GPUs run many times faster than
-#' float64. The matrix inversion, ill-conditioned neighborhoods and the final
-#' ranking of the k nearest neighbors use float64, except on MPS, which has
-#' none. Predictions therefore match dann's up to rounding: in testing, at
-#' least 99.9% of rows had class probabilities within 1e-4 of dann's.
-#'
-#' Ties in distance are also broken differently from dann, so data with tied
-#' distances can give different predictions.
+#' This is a torch implementation of Hastie and Tibshirani's [Discriminant Adaptive Nearest Neighbor Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf). It uses the same method as `dann::dann()`,
+#' with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized. Float32 is used instead of float64. Ties or broken differently.
 #' @export
 dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                  device = "auto", batch_size = NULL) {
@@ -122,13 +108,18 @@ dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 5
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' if (dann_torch_available()) {
-#'   library(mlbench)
-#'   set.seed(1)
-#'   train <- as.data.frame(mlbench.circle(300, 2))
-#'   colnames(train) <- c("X1", "X2", "Y")
-#'   dann(train[, 1:2], train$Y)
-#' }
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#' y <- train$Y
+#' x <- train[, 1:2]
+#'
+#' dann(x, y)
 #' }
 #' @export
 dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
@@ -144,6 +135,21 @@ dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
 #' @inherit dann return
 #' @inherit dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#' y <- as.numeric(train$Y)
+#' x <- cbind(train$X1, train$X2)
+#'
+#' dann(x, y)
+#' }
 #' @export
 dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                         device = "auto", batch_size = NULL, ...) {
@@ -160,18 +166,16 @@ dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5),
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' if (dann_torch_available()) {
-#'   library(mlbench)
-#'   set.seed(1)
-#'   train <- as.data.frame(mlbench.circle(300, 2))
-#'   colnames(train) <- c("X1", "X2", "Y")
-#'   test <- as.data.frame(mlbench.circle(300, 2))
-#'   colnames(test) <- c("X1", "X2", "Y")
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
 #'
-#'   model <- dann(Y ~ X1 + X2, train)
-#'   predict(model, test, "class")
-#'   predict(model, test, "prob")
-#' }
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' dann(Y ~ X1 + X2, train)
 #' }
 #' @export
 dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
@@ -188,6 +192,22 @@ dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nro
 #' @param data A data frame containing the variables in the recipe.
 #' @inherit dann return
 #' @inherit dann details
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#' library(recipes)
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' rec_obj <- recipe(Y ~ X1 + X2, data = train)
+#'
+#' dann(rec_obj, train)
+#' }
 #' @export
 dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
                         device = "auto", batch_size = NULL, ...) {
@@ -263,6 +283,28 @@ forge_predictors <- function(new_data, blueprint) {
 #' @return A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
 #' @inherit dann details
 #' @importFrom stats predict
+#' @examples
+#' \donttest{
+#' library(torchdann)
+#' library(mlbench)
+#' library(dplyr)
+#'
+#' dann_set_threads(2) # cran thread limit
+#'
+#' set.seed(1)
+#' train <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(train) <- c("X1", "X2", "Y")
+#'
+#' test <- mlbench.circle(300, 2) |>
+#'   tibble::as_tibble()
+#' colnames(test) <- c("X1", "X2", "Y")
+#'
+#' model <- dann(Y ~ X1 + X2, train)
+#' predict(model, test, "class")
+#'
+#' predict(model, test, "prob")
+#' }
 #' @export
 predict.torch_dann <- function(object, new_data, type = "class", ..., device = NULL, batch_size = NULL) {
   rlang::check_dots_empty()
