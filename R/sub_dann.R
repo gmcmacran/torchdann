@@ -119,10 +119,19 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
 #' @param numDim Dimension of subspace used by dann. See [fpc::ncoord()] for details.
 #' @return An S3 class of type torch_sub_dann.
 #' @details
-#' A torch version of `dann::sub_dann()`. The subspace is found at fit time
-#' with [fpc::ncoord()], exactly as in dann. Prediction projects onto the first
-#' `numDim` discriminant coordinates and runs the batched torch DANN kernel
-#' there. Use `dann::graph_eigenvalues()` to help choose `numDim`.
+#' `sub_dann()` runs [dann()] in a lower dimensional subspace. At fit time,
+#' [fpc::ncoord()] finds discriminant coordinates: directions ordered by how
+#' well they separate the classes across local neighborhoods. Prediction
+#' projects the training and test data onto the first `numDim` of them and
+#' classifies there exactly as [dann()] does. This helps when many predictors
+#' carry no class information.
+#'
+#' To choose `numDim`, look at the eigenvalues of the discriminant
+#' coordinates, stored in `model$subspace$ev`, and keep the directions before
+#' they level off. For example, `plot(model$subspace$ev, type = "b")`.
+#'
+#' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
+#' [set.seed()] before fitting for reproducible results.
 #' @export
 sub_dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                      weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(x) / 2),

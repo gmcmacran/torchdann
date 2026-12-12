@@ -124,10 +124,9 @@ the <- new.env(parent = emptyenv())
 #' @return `dann_set_threads` returns the previous count invisibly.
 #'   `dann_get_threads` returns the current count.
 #' @details
-#' CPU prediction runs on torch's intra-op thread pool. Unlike
-#' `dann::dann_set_threads()`, which only affects dann's own OpenMP loop, this
-#' setting is global to torch: every torch computation in the R session uses
-#' it. It has no effect on GPU prediction.
+#' CPU prediction runs on torch's intra-op thread pool. The setting is global
+#' to torch: every torch computation in the R session uses it. It has no
+#' effect on GPU prediction.
 #' @examples
 #' \donttest{
 #' previous <- dann_set_threads(2)
