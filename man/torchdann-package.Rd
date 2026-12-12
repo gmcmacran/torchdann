@@ -8,6 +8,14 @@
 \description{
 A 'torch' implementation of Discriminant Adaptive Nearest Neighbor Classification and its subspace variant from Hastie (1996) \url{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}. Prediction is batched over test observations and runs on the CPU or a GPU.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/gmcmacran/torchdann}
+  \item Report bugs at \url{https://github.com/gmcmacran/torchdann/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Greg McMahan \email{gmcmacran@gmail.com}
 
