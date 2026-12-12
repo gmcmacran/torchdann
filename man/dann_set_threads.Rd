@@ -21,10 +21,9 @@ restore the number torch used before torchdann first changed it.}
 Control the number of CPU threads torch uses
 }
 \details{
-CPU prediction runs on torch's intra-op thread pool. Unlike
-\code{dann::dann_set_threads()}, which only affects dann's own OpenMP loop, this
-setting is global to torch: every torch computation in the R session uses
-it. It has no effect on GPU prediction.
+CPU prediction runs on torch's intra-op thread pool. The setting is global
+to torch: every torch computation in the R session uses it. It has no
+effect on GPU prediction.
 }
 \examples{
 \donttest{

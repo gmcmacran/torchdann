@@ -48,10 +48,19 @@ An S3 class of type torch_sub_dann.
 Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
 }
 \details{
-A torch version of \code{dann::sub_dann()}. The subspace is found at fit time
-with \code{\link[fpc:ncoord]{fpc::ncoord()}}, exactly as in dann. Prediction projects onto the first
-\code{numDim} discriminant coordinates and runs the batched torch DANN kernel
-there. Use \code{dann::graph_eigenvalues()} to help choose \code{numDim}.
+\code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
+\code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
+well they separate the classes across local neighborhoods. Prediction
+projects the training and test data onto the first \code{numDim} of them and
+classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
+carry no class information.
+
+To choose \code{numDim}, look at the eigenvalues of the discriminant
+coordinates, stored in \code{model$subspace$ev}, and keep the directions before
+they level off. For example, \code{plot(model$subspace$ev, type = "b")}.
+
+With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
+\code{\link[=set.seed]{set.seed()}} before fitting for reproducible results.
 }
 \examples{
 \donttest{

@@ -6,7 +6,7 @@
 \alias{torchdann-package}
 \title{torchdann: Discriminant Adaptive Nearest Neighbor Classification with 'torch'}
 \description{
-A 'torch' implementation of Discriminant Adaptive Nearest Neighbor Classification and its subspace variant from Hastie (1996) \url{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}. Prediction is batched over test observations and runs on the CPU or a GPU.
+Discriminant Adaptive Nearest Neighbor Classification and its subspace variant from Hastie and Tibshirani (1996) \url{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}, implemented in 'torch'. Prediction is batched over test observations and runs on the CPU or a GPU.
 }
 \seealso{
 Useful links:
