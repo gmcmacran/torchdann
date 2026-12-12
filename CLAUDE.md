@@ -17,6 +17,8 @@ lintr::lint_package()                # install first (R CMD INSTALL .) or object
 Rscript bench/benchmark.R            # dann vs torchdann CPU/CUDA timing + agreement
 ```
 
+CI (`.github/workflows/`, copied from dann): R-CMD-check, test-coverage and test_on_commit install CPU LibTorch with `torch::install_torch()` after the dependencies, so tests and examples run instead of skipping. Runners have no GPU, so the CUDA tests always skip there. Coverage needs the `CODECOV_TOKEN` repo secret.
+
 Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the `cuda12.8` R package from `https://mlverse.r-universe.dev`, which provides `libcudart.so.12`. Without it, LibTorch fails to load.
 
 ## Tests

@@ -1,5 +1,10 @@
 # torchdann
 
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/gmcmacran/torchdann/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/gmcmacran/torchdann/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/gmcmacran/torchdann/branch/main/graph/badge.svg)](https://app.codecov.io/gh/gmcmacran/torchdann?branch=main)
+<!-- badges: end -->
+
 A [torch](https://torch.mlverse.org/) implementation of Discriminant Adaptive
 Nearest Neighbor classification ([Hastie and Tibshirani,
 1996](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf)), the method in the
