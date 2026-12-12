@@ -108,18 +108,20 @@ dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 5
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
-#' y <- train$Y
-#' x <- train[, 1:2]
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
+#'   y <- train$Y
+#'   x <- train[, 1:2]
 #'
-#' dann(x, y)
+#'   dann(x, y)
+#' }
 #' }
 #' @export
 dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
@@ -137,18 +139,20 @@ dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
-#' y <- as.numeric(train$Y)
-#' x <- cbind(train$X1, train$X2)
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
+#'   y <- as.numeric(train$Y)
+#'   x <- cbind(train$X1, train$X2)
 #'
-#' dann(x, y)
+#'   dann(x, y)
+#' }
 #' }
 #' @export
 dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
@@ -166,16 +170,18 @@ dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5),
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#' dann(Y ~ X1 + X2, train)
+#'   dann(Y ~ X1 + X2, train)
+#' }
 #' }
 #' @export
 dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
@@ -194,19 +200,21 @@ dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nro
 #' @inherit dann details
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
-#' library(recipes)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
+#'   library(recipes)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#' rec_obj <- recipe(Y ~ X1 + X2, data = train)
+#'   rec_obj <- recipe(Y ~ X1 + X2, data = train)
 #'
-#' dann(rec_obj, train)
+#'   dann(rec_obj, train)
+#' }
 #' }
 #' @export
 dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(data) / 5), 50), epsilon = 1,
@@ -285,25 +293,27 @@ forge_predictors <- function(new_data, blueprint) {
 #' @importFrom stats predict
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' dann_set_threads(2) # cran thread limit
+#'   dann_set_threads(2) # cran thread limit
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#' test <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(test) <- c("X1", "X2", "Y")
+#'   test <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(test) <- c("X1", "X2", "Y")
 #'
-#' model <- dann(Y ~ X1 + X2, train)
-#' predict(model, test, "class")
+#'   model <- dann(Y ~ X1 + X2, train)
+#'   predict(model, test, "class")
 #'
-#' predict(model, test, "prob")
+#'   predict(model, test, "prob")
+#' }
 #' }
 #' @export
 predict.torch_dann <- function(object, new_data, type = "class", ..., device = NULL, batch_size = NULL) {

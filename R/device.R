@@ -129,9 +129,11 @@ the <- new.env(parent = emptyenv())
 #' effect on GPU prediction.
 #' @examples
 #' \donttest{
-#' previous <- dann_set_threads(2)
-#' dann_get_threads()
-#' dann_set_threads(previous)
+#' if (dann_torch_available()) {
+#'   previous <- dann_set_threads(2)
+#'   dann_get_threads()
+#'   dann_set_threads(previous)
+#' }
 #' }
 #' @export
 dann_set_threads <- function(n = NULL) {

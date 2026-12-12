@@ -15,17 +15,19 @@ print_fields <- function(x, params) {
 #' @return The model, invisibly. Called for the side effect of printing.
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#' model <- dann(Y ~ X1 + X2, train)
-#' print(model)
+#'   model <- dann(Y ~ X1 + X2, train)
+#'   print(model)
+#' }
 #' }
 #' @export
 print.torch_dann <- function(x, ...) {
@@ -39,17 +41,19 @@ print.torch_dann <- function(x, ...) {
 #' @return The model, invisibly. Called for the side effect of printing.
 #' @examples
 #' \donttest{
-#' library(torchdann)
-#' library(mlbench)
-#' library(dplyr)
+#' if (dann_torch_available()) {
+#'   library(torchdann)
+#'   library(mlbench)
+#'   library(dplyr)
 #'
-#' set.seed(1)
-#' train <- mlbench.circle(300, 2) |>
-#'   tibble::as_tibble()
-#' colnames(train) <- c("X1", "X2", "Y")
+#'   set.seed(1)
+#'   train <- mlbench.circle(300, 2) |>
+#'     tibble::as_tibble()
+#'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#' model <- sub_dann(Y ~ X1 + X2, train)
-#' print(model)
+#'   model <- sub_dann(Y ~ X1 + X2, train)
+#'   print(model)
+#' }
 #' }
 #' @export
 print.torch_sub_dann <- function(x, ...) {

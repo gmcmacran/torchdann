@@ -64,17 +64,19 @@ With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 }
 \examples{
 \donttest{
-library(torchdann)
-library(mlbench)
-library(dplyr)
+if (dann_torch_available()) {
+  library(torchdann)
+  library(mlbench)
+  library(dplyr)
 
-set.seed(1)
-train <- mlbench.circle(300, 2) |>
-  tibble::as_tibble()
-colnames(train) <- c("X1", "X2", "Y")
-y <- as.numeric(train$Y)
-x <- cbind(train$X1, train$X2)
+  set.seed(1)
+  train <- mlbench.circle(300, 2) |>
+    tibble::as_tibble()
+  colnames(train) <- c("X1", "X2", "Y")
+  y <- as.numeric(train$Y)
+  x <- cbind(train$X1, train$X2)
 
-sub_dann(x, y)
+  sub_dann(x, y)
+}
 }
 }

@@ -37,24 +37,26 @@ with the same arguments and defaults, but processes test observations in batches
 }
 \examples{
 \donttest{
-library(torchdann)
-library(mlbench)
-library(dplyr)
+if (dann_torch_available()) {
+  library(torchdann)
+  library(mlbench)
+  library(dplyr)
 
-dann_set_threads(2) # cran thread limit
+  dann_set_threads(2) # cran thread limit
 
-set.seed(1)
-train <- mlbench.circle(300, 2) |>
-  tibble::as_tibble()
-colnames(train) <- c("X1", "X2", "Y")
+  set.seed(1)
+  train <- mlbench.circle(300, 2) |>
+    tibble::as_tibble()
+  colnames(train) <- c("X1", "X2", "Y")
 
-test <- mlbench.circle(300, 2) |>
-  tibble::as_tibble()
-colnames(test) <- c("X1", "X2", "Y")
+  test <- mlbench.circle(300, 2) |>
+    tibble::as_tibble()
+  colnames(test) <- c("X1", "X2", "Y")
 
-model <- dann(Y ~ X1 + X2, train)
-predict(model, test, "class")
+  model <- dann(Y ~ X1 + X2, train)
+  predict(model, test, "class")
 
-predict(model, test, "prob")
+  predict(model, test, "prob")
+}
 }
 }

@@ -44,15 +44,17 @@ with the same arguments and defaults, but processes test observations in batches
 }
 \examples{
 \donttest{
-library(torchdann)
-library(mlbench)
-library(dplyr)
+if (dann_torch_available()) {
+  library(torchdann)
+  library(mlbench)
+  library(dplyr)
 
-set.seed(1)
-train <- mlbench.circle(300, 2) |>
-  tibble::as_tibble()
-colnames(train) <- c("X1", "X2", "Y")
+  set.seed(1)
+  train <- mlbench.circle(300, 2) |>
+    tibble::as_tibble()
+  colnames(train) <- c("X1", "X2", "Y")
 
-dann(Y ~ X1 + X2, train)
+  dann(Y ~ X1 + X2, train)
+}
 }
 }
