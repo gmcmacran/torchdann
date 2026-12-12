@@ -22,36 +22,36 @@ test_that("all interfaces fit the same model", {
 
 test_that("model holds no torch tensors", {
   train <- circle_df(100, 2)
-  m <- dann(Y ~ X1 + X2, train)
+  m <- dann(Y ~ X1 + X2, train, device = "cpu")
   is_tensor <- vapply(m, function(v) inherits(v, "torch_tensor"), logical(1))
   expect_false(any(is_tensor))
 })
 
 test_that("parameters are clamped with messages", {
   train <- circle_df(100, 3)
-  expect_message(m <- dann(Y ~ X1 + X2, train, k = 0, neighborhood_size = 5), "k cannot be less than 1")
+  expect_message(m <- dann(Y ~ X1 + X2, train, k = 0, neighborhood_size = 5, device = "cpu"), "k cannot be less than 1")
   expect_equal(m$k, 1)
   expect_message(
-    expect_message(m <- dann(Y ~ X1 + X2, train, k = 500, neighborhood_size = 5), "k cannot be greater"),
+    expect_message(m <- dann(Y ~ X1 + X2, train, k = 500, neighborhood_size = 5, device = "cpu"), "k cannot be greater"),
     "Changing neighborhood_size"
   )
   expect_equal(m$k, 100)
   expect_equal(m$neighborhood_size, 100)
-  expect_message(m <- dann(Y ~ X1 + X2, train, neighborhood_size = 1000), "neighborhood_size cannot be greater")
-  expect_message(m <- dann(Y ~ X1 + X2, train, epsilon = -1), "epsilon cannot be less than zero")
+  expect_message(m <- dann(Y ~ X1 + X2, train, neighborhood_size = 1000, device = "cpu"), "neighborhood_size cannot be greater")
+  expect_message(m <- dann(Y ~ X1 + X2, train, epsilon = -1, device = "cpu"), "epsilon cannot be less than zero")
   expect_equal(m$epsilon, 0)
 })
 
 test_that("bad input errors", {
   train <- circle_df(100, 4)
-  expect_error(dann(1:10), "not defined")
+  expect_error(dann(1:10, device = "cpu"), "not defined")
   expect_error(dann(Y ~ X1 + X2, train, device = "gpu"), "'device'")
-  expect_error(dann(Y ~ X1 + X2, train, batch_size = 0), "batch_size")
-  expect_error(dann(Y ~ X1 + X2, train, foo = 1))
+  expect_error(dann(Y ~ X1 + X2, train, batch_size = 0, device = "cpu"), "batch_size")
+  expect_error(dann(Y ~ X1 + X2, train, foo = 1, device = "cpu"))
   one_class <- train
   one_class$Y <- factor(rep("a", 100))
-  expect_error(dann(Y ~ X1 + X2, one_class), "at least two classes")
-  expect_error(dann(Y ~ X1 + X2, train[1, ]), "at least two rows")
+  expect_error(dann(Y ~ X1 + X2, one_class, device = "cpu"), "at least two classes")
+  expect_error(dann(Y ~ X1 + X2, train[1, ], device = "cpu"), "at least two rows")
 })
 
 test_that("print shows parameters", {

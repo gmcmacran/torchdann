@@ -163,6 +163,8 @@ sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -170,7 +172,7 @@ sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5
 #'   y <- train$Y
 #'   x <- train[, 1:2]
 #'
-#'   sub_dann(x, y)
+#'   sub_dann(x, y, device = "cpu")
 #' }
 #' }
 #' @export
@@ -195,6 +197,8 @@ sub_dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -202,7 +206,7 @@ sub_dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(
 #'   y <- as.numeric(train$Y)
 #'   x <- cbind(train$X1, train$X2)
 #'
-#'   sub_dann(x, y)
+#'   sub_dann(x, y, device = "cpu")
 #' }
 #' }
 #' @export
@@ -227,12 +231,14 @@ sub_dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
 #'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#'   sub_dann(Y ~ X1 + X2, train)
+#'   sub_dann(Y ~ X1 + X2, train, device = "cpu")
 #' }
 #' }
 #' @export
@@ -259,6 +265,8 @@ sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor
 #'   library(dplyr)
 #'   library(recipes)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -266,7 +274,7 @@ sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor
 #'
 #'   rec_obj <- recipe(Y ~ X1 + X2, data = train)
 #'
-#'   sub_dann(rec_obj, train)
+#'   sub_dann(rec_obj, train, device = "cpu")
 #' }
 #' }
 #' @export
@@ -304,7 +312,7 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #'     tibble::as_tibble()
 #'   colnames(test) <- c("X1", "X2", "Y")
 #'
-#'   model <- sub_dann(Y ~ X1 + X2, train)
+#'   model <- sub_dann(Y ~ X1 + X2, train, device = "cpu")
 #'   predict(model, test, "class")
 #'
 #'   predict(model, test, "prob")

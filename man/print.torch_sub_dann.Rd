@@ -24,12 +24,14 @@ if (dann_torch_available()) {
   library(mlbench)
   library(dplyr)
 
+  dann_set_threads(2) # CRAN thread limit
+
   set.seed(1)
   train <- mlbench.circle(300, 2) |>
     tibble::as_tibble()
   colnames(train) <- c("X1", "X2", "Y")
 
-  model <- sub_dann(Y ~ X1 + X2, train)
+  model <- sub_dann(Y ~ X1 + X2, train, device = "cpu")
   print(model)
 }
 }

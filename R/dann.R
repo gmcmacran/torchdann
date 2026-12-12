@@ -113,6 +113,8 @@ dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 5
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -120,7 +122,7 @@ dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 5
 #'   y <- train$Y
 #'   x <- train[, 1:2]
 #'
-#'   dann(x, y)
+#'   dann(x, y, device = "cpu")
 #' }
 #' }
 #' @export
@@ -144,6 +146,8 @@ dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -151,7 +155,7 @@ dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #'   y <- as.numeric(train$Y)
 #'   x <- cbind(train$X1, train$X2)
 #'
-#'   dann(x, y)
+#'   dann(x, y, device = "cpu")
 #' }
 #' }
 #' @export
@@ -175,12 +179,14 @@ dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5),
 #'   library(mlbench)
 #'   library(dplyr)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
 #'   colnames(train) <- c("X1", "X2", "Y")
 #'
-#'   dann(Y ~ X1 + X2, train)
+#'   dann(Y ~ X1 + X2, train, device = "cpu")
 #' }
 #' }
 #' @export
@@ -206,6 +212,8 @@ dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nro
 #'   library(dplyr)
 #'   library(recipes)
 #'
+#'   dann_set_threads(2) # CRAN thread limit
+#'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
 #'     tibble::as_tibble()
@@ -213,7 +221,7 @@ dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nro
 #'
 #'   rec_obj <- recipe(Y ~ X1 + X2, data = train)
 #'
-#'   dann(rec_obj, train)
+#'   dann(rec_obj, train, device = "cpu")
 #' }
 #' }
 #' @export
@@ -309,7 +317,7 @@ forge_predictors <- function(new_data, blueprint) {
 #'     tibble::as_tibble()
 #'   colnames(test) <- c("X1", "X2", "Y")
 #'
-#'   model <- dann(Y ~ X1 + X2, train)
+#'   model <- dann(Y ~ X1 + X2, train, device = "cpu")
 #'   predict(model, test, "class")
 #'
 #'   predict(model, test, "prob")

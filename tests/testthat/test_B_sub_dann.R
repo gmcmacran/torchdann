@@ -13,10 +13,10 @@ test_that("all interfaces fit and store the subspace", {
   rec <- recipes::recipe(Y ~ ., data = df)
 
   fits <- list(
-    sub_dann(as.data.frame(d$x), d$y, numDim = 2),
-    sub_dann(d$x, d$y, numDim = 2),
-    sub_dann(Y ~ ., df, numDim = 2),
-    sub_dann(rec, df, numDim = 2)
+    sub_dann(as.data.frame(d$x), d$y, numDim = 2, device = "cpu"),
+    sub_dann(d$x, d$y, numDim = 2, device = "cpu"),
+    sub_dann(Y ~ ., df, numDim = 2, device = "cpu"),
+    sub_dann(rec, df, numDim = 2, device = "cpu")
   )
   for (m in fits) {
     expect_s3_class(m, "torch_sub_dann")
@@ -27,22 +27,22 @@ test_that("all interfaces fit and store the subspace", {
 
 test_that("numDim is clamped", {
   d <- noisy_normals(150, 2)
-  expect_message(m <- sub_dann(d$x, d$y, numDim = 0), "numDim cannot be less than one")
+  expect_message(m <- sub_dann(d$x, d$y, numDim = 0, device = "cpu"), "numDim cannot be less than one")
   expect_equal(m$numDim, 1)
-  expect_message(m <- sub_dann(d$x, d$y, numDim = 50), "numDim cannot be greater")
+  expect_message(m <- sub_dann(d$x, d$y, numDim = 50, device = "cpu"), "numDim cannot be greater")
   expect_equal(m$numDim, 6)
 })
 
 test_that("bad input errors", {
   d <- noisy_normals(150, 3)
-  expect_error(sub_dann(1:10), "not defined")
-  expect_error(sub_dann(d$x, d$y, sphere = "bad"), "sphere")
-  expect_error(sub_dann(d$x, d$y, weighted = NA), "weighted")
+  expect_error(sub_dann(1:10, device = "cpu"), "not defined")
+  expect_error(sub_dann(d$x, d$y, sphere = "bad", device = "cpu"), "sphere")
+  expect_error(sub_dann(d$x, d$y, weighted = NA, device = "cpu"), "weighted")
 })
 
 test_that("print shows parameters", {
   d <- noisy_normals(150, 4)
-  m <- sub_dann(d$x, d$y, numDim = 2)
+  m <- sub_dann(d$x, d$y, numDim = 2, device = "cpu")
   expect_output(print(m), "numDim : 2")
   expect_output(print(m), "sphere : mcd")
 })

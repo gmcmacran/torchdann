@@ -69,6 +69,8 @@ if (dann_torch_available()) {
   library(mlbench)
   library(dplyr)
 
+  dann_set_threads(2) # CRAN thread limit
+
   set.seed(1)
   train <- mlbench.circle(300, 2) |>
     tibble::as_tibble()
@@ -76,7 +78,7 @@ if (dann_torch_available()) {
   y <- as.numeric(train$Y)
   x <- cbind(train$X1, train$X2)
 
-  sub_dann(x, y)
+  sub_dann(x, y, device = "cpu")
 }
 }
 }

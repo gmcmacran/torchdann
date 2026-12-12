@@ -64,7 +64,7 @@ if (dann_torch_available()) {
     tibble::as_tibble()
   colnames(test) <- c("X1", "X2", "Y")
 
-  model <- sub_dann(Y ~ X1 + X2, train)
+  model <- sub_dann(Y ~ X1 + X2, train, device = "cpu")
   predict(model, test, "class")
 
   predict(model, test, "prob")

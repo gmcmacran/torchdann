@@ -104,13 +104,12 @@ test_that("rank deficient neighborhoods are rescued", {
 test_that("matches dann at the default neighborhood size", {
   skip_if_no_torch()
   skip_if_not_installed("dann")
-  device <- if (torch::cuda_is_available()) "cuda" else "cpu"
   for (p in c(10, 50)) {
     d <- make_blobs(3000, p, 3, seed = 32 + p)
     tr <- 1:2500
     te <- 2501:3000
     ref <- predict(dann::dann(d$x[tr, ], d$y[tr]), d$x[te, ])$.pred_class
-    m <- dann(d$x[tr, ], d$y[tr], device = device)
+    m <- dann(d$x[tr, ], d$y[tr], device = "cpu")
     agree <- mean(predict(m, d$x[te, ])$.pred_class == ref)
     expect_gte(agree, 0.999, label = paste("P =", p))
   }
@@ -168,6 +167,7 @@ test_that("unavailable devices error clearly", {
 })
 
 test_that("CUDA matches CPU", {
+  skip_on_cran()
   skip_if_no_cuda()
   d <- make_blobs(700, 6, 4, seed = 25)
   m <- dann(d$x[1:500, ], d$y[1:500], device = "cpu")
@@ -186,8 +186,8 @@ test_that("CUDA matches CPU", {
 test_that("models survive saveRDS and readRDS", {
   skip_if_no_torch()
   d <- make_blobs(300, 3, 3, seed = 26)
-  m <- dann(d$x[1:200, ], d$y[1:200])
-  s <- sub_dann(d$x[1:200, ], d$y[1:200], numDim = 2)
+  m <- dann(d$x[1:200, ], d$y[1:200], device = "cpu")
+  s <- sub_dann(d$x[1:200, ], d$y[1:200], numDim = 2, device = "cpu")
   before <- list(predict(m, d$x[201:300, ]), predict(s, d$x[201:300, ]))
 
   path <- tempfile(fileext = ".rds")
