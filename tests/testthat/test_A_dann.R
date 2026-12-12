@@ -1,5 +1,189 @@
+# Ported from the dann package's test_A_dann.R. These tests check torchdann's
+# results on their own; nothing here calls dann. Every fit runs on the CPU, and
+# setup.R limits torch to two threads, per CRAN policy.
+skip_if_no_torch()
+
+library(mlbench, warn.conflicts = FALSE)
+library(dplyr, warn.conflicts = FALSE)
+library(recipes, warn.conflicts = FALSE)
+
+
 ###############################################
-# Fitting: interfaces, clamping, validation
+# Test different interfaces
+###############################################
+# dann does not do much during fit.
+# So data does not matter.
+# Confirming all interfaces work and return the
+# same results.
+
+set.seed(1)
+train <- mlbench.2dnormals(1000, cl = 2, r = sqrt(2), sd = .2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+xTrain <- train |>
+  select(X1, X2) |>
+  as.matrix()
+
+yTrain <- train |>
+  pull(Y) |>
+  as.numeric() |>
+  as.vector()
+
+rec_obj <- recipe(Y ~ X1 + X2, data = train)
+
+test_that("No errors?", {
+  expect_no_error(dann(train[, 1:2], yTrain, device = "cpu"))
+  expect_no_error(dann(Y ~ X1 + X2, train, device = "cpu"))
+  expect_no_error(dann(xTrain, yTrain, device = "cpu"))
+  expect_no_error(dann(rec_obj, train, device = "cpu"))
+})
+
+rm(train, xTrain, yTrain, rec_obj)
+
+###############################################
+# default values match
+###############################################
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(dann.data.frame)$k)
+  expect_true(formals(dann)$neighborhood_size == formals(dann.data.frame)$neighborhood_size)
+  expect_true(formals(dann)$epsilon == formals(dann.data.frame)$epsilon)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(dann.formula)$k)
+  expect_true(formals(dann)$epsilon == formals(dann.formula)$epsilon)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(dann.default)$k)
+  expect_true(formals(dann)$neighborhood_size == formals(dann.default)$neighborhood_size)
+  expect_true(formals(dann)$epsilon == formals(dann.default)$epsilon)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(dann.matrix)$k)
+  expect_true(formals(dann)$neighborhood_size == formals(dann.matrix)$neighborhood_size)
+  expect_true(formals(dann)$epsilon == formals(dann.matrix)$epsilon)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(dann.recipe)$k)
+  expect_true(formals(dann.formula)$neighborhood_size == formals(dann.recipe)$neighborhood_size)
+  expect_true(formals(dann)$epsilon == formals(dann.recipe)$epsilon)
+})
+
+###############################################
+# Create data for checking
+###############################################
+set.seed(1)
+xTest <- matrix(0, nrow = 100, ncol = 2)
+xTrain <- matrix(0, nrow = 100, ncol = 2)
+
+xTrain[, 1] <- runif(100, -10, 1)
+xTrain[, 2] <- runif(100, -1, 1)
+yTrain <- c(rep(1, 50), rep(2, 50))
+
+xTest[, 1] <- runif(100, -1, 1)
+xTest[, 2] <- runif(100, -1, 1)
+
+colnames(xTrain) <- c("X1", "X2")
+colnames(xTest) <- c("X1", "X2")
+
+xTrainDF <- tibble::tibble(X1 = xTrain[, 1], X2 = xTrain[, 2])
+colnames(xTrainDF) <- c("X1", "X2")
+dat <- dplyr::mutate(xTrainDF, Y = yTrain)
+rec_obj <- recipe(formula = Y ~ X1 + X2, data = dat)
+
+###############################################
+# Input checking
+###############################################
+#######
+# Data checks
+#######
+chars <- matrix("A", nrow = 5, ncol = 2)
+colnames(chars) <- c("X1", "X2")
+test_that("Nonnumeric inputs error", {
+  expect_error(dann(chars, yTrain, 3, 3, 1, device = "cpu"), NULL)
+  expect_error(dann(xTrain, chars, 3, 3, 1, device = "cpu"), NULL)
+})
+rm(chars)
+
+missingValues <- xTrain
+missingValues[1, 1] <- NA
+test_that("Missing values in inputs error", {
+  expect_error(dann(missingValues, yTrain, k = 1, neighborhood_size = 2, device = "cpu"), NULL)
+})
+
+missingValues <- yTrain
+missingValues[1] <- NA
+test_that("Missing values in inputs error", {
+  expect_error(dann(xTrain, missingValues, device = "cpu"), NULL)
+})
+rm(missingValues)
+
+xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
+yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
+test_that("Differnet number of rows in xTrain and yTrain error.", {
+  expect_error(dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
+  expect_error(dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
+})
+rm(xTrainrowMissing, yTrainrowMissing)
+
+noDataxTrain <- xTrain[0, ]
+noDatayTrain <- yTrain[0]
+test_that("No rows in inputs error", {
+  expect_error(suppressMessages(dann(noDataxTrain, noDatayTrain, device = "cpu")), NULL)
+  expect_error(suppressMessages(dann(xTrain, noDatayTrain, device = "cpu")), NULL)
+})
+rm(noDataxTrain, noDatayTrain)
+
+#######
+# non data checks
+#######
+test_that("k checks works", {
+  expect_message(dann(xTrain, yTrain, "3", 100, 1, device = "cpu"), NULL)
+  expect_message(dann(xTrain, yTrain, 100000, 100, 1, device = "cpu"), NULL)
+  expect_message(dann(xTrain, yTrain, 0, 3, 1, device = "cpu"), NULL)
+})
+
+test_that("neighborhood_size checks works", {
+  expect_message(dann(xTrain, yTrain, 2, "3", 1, device = "cpu"), NULL)
+  expect_message(dann(xTrain, yTrain, 2, 100000, 1, device = "cpu"), NULL)
+  expect_message(dann(xTrain, yTrain, 2, 0, 1, device = "cpu"), NULL)
+})
+
+test_that("epsilon checks works", {
+  expect_error(dann(xTrain, yTrain, 2, 2, "1", device = "cpu"), NULL)
+  expect_message(dann(xTrain, yTrain, 2, 2, -1, device = "cpu"), NULL)
+})
+
+test_that("... checks works", {
+  expect_error(dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+})
+
+#######
+# Too few rows to build any neighborhood
+#######
+oneRowX <- matrix(c(1, 2), nrow = 1, ncol = 2)
+colnames(oneRowX) <- c("X1", "X2")
+oneRowY <- factor("a", levels = c("a", "b"))
+
+# A neighborhood_size must be at least 2 and at most nrow(x), so a single row
+# cannot be corrected into a usable model. Error rather than clamping to a
+# value the constructor then rejects.
+test_that("Fewer than two rows errors", {
+  expect_error(dann(oneRowX, oneRowY, k = 5, device = "cpu"), "at least two rows")
+  expect_error(sub_dann(oneRowX, oneRowY, k = 5, device = "cpu"), "at least two rows")
+})
+
+rm(oneRowX, oneRowY)
+
+###############################################
+# torchdann: model contents and torch arguments
 ###############################################
 test_that("all interfaces fit the same model", {
   train <- circle_df(200, 1)
@@ -27,7 +211,7 @@ test_that("model holds no torch tensors", {
   expect_false(any(is_tensor))
 })
 
-test_that("parameters are clamped with messages", {
+test_that("parameters are clamped to the stated values", {
   train <- circle_df(100, 3)
   expect_message(m <- dann(Y ~ X1 + X2, train, k = 0, neighborhood_size = 5, device = "cpu"), "k cannot be less than 1")
   expect_equal(m$k, 1)
@@ -42,132 +226,12 @@ test_that("parameters are clamped with messages", {
   expect_equal(m$epsilon, 0)
 })
 
-test_that("bad input errors", {
+test_that("device, batch_size and class checks work", {
   train <- circle_df(100, 4)
   expect_error(dann(1:10, device = "cpu"), "not defined")
   expect_error(dann(Y ~ X1 + X2, train, device = "gpu"), "'device'")
   expect_error(dann(Y ~ X1 + X2, train, batch_size = 0, device = "cpu"), "batch_size")
-  expect_error(dann(Y ~ X1 + X2, train, foo = 1, device = "cpu"))
   one_class <- train
   one_class$Y <- factor(rep("a", 100))
   expect_error(dann(Y ~ X1 + X2, one_class, device = "cpu"), "at least two classes")
-  expect_error(dann(Y ~ X1 + X2, train[1, ], device = "cpu"), "at least two rows")
-})
-
-test_that("print shows parameters", {
-  train <- circle_df(100, 5)
-  m <- dann(Y ~ X1 + X2, train, k = 3, device = "cpu")
-  expect_output(print(m), "k : 3")
-  expect_output(print(m), "device : cpu")
-  expect_output(print(m), "batch_size : auto")
-})
-
-###############################################
-# Prediction structure
-###############################################
-test_that("predictions follow tidymodels conventions", {
-  skip_if_no_torch()
-  train <- circle_df(300, 6)
-  test <- circle_df(150, 7)
-  m <- dann(Y ~ X1 + X2, train, device = "cpu")
-
-  cls <- predict(m, test, "class")
-  expect_s3_class(cls, "tbl_df")
-  expect_named(cls, ".pred_class")
-  expect_equal(levels(cls$.pred_class), levels(train$Y))
-  expect_equal(nrow(cls), nrow(test))
-
-  prob <- predict(m, test, "prob")
-  expect_named(prob, c(".pred_1", ".pred_2"))
-  expect_equal(rowSums(as.matrix(prob)), rep(1, nrow(test)))
-
-  expect_error(predict(m, test, "raw"))
-  expect_error(predict(m, test, c("class", "prob")), "length one")
-  expect_error(predict(m, test, "class", foo = 1))
-})
-
-test_that("unused levels get a zero probability column", {
-  skip_if_no_torch()
-  train <- circle_df(200, 8)
-  train$Y <- factor(train$Y, levels = c("1", "2", "3"))
-  m <- dann(Y ~ X1 + X2, train, device = "cpu")
-  prob <- predict(m, train, "prob")
-  expect_named(prob, c(".pred_1", ".pred_2", ".pred_3"))
-  expect_true(all(prob$.pred_3 == 0))
-  expect_equal(levels(predict(m, train)$.pred_class), c("1", "2", "3"))
-})
-
-test_that("missing values in new_data error", {
-  skip_if_no_torch()
-  train <- circle_df(100, 9)
-  m <- dann(as.matrix(train[, 1:2]), train$Y, device = "cpu")
-  test <- as.matrix(train[1:5, 1:2])
-  test[2, 1] <- NA
-  expect_error(predict(m, test), "missing values")
-})
-
-test_that("zero row new_data returns zero rows", {
-  skip_if_no_torch()
-  train <- circle_df(100, 10)
-  m <- dann(Y ~ X1 + X2, train, device = "cpu")
-  expect_equal(nrow(predict(m, train[0, ])), 0)
-  expect_equal(nrow(predict(m, train[0, ], "prob")), 0)
-})
-
-###############################################
-# Parity with dann
-###############################################
-test_that("matches dann up to rounding on data without ties", {
-  skip_if_no_torch()
-  skip_if_not_installed("dann")
-  for (cfg in list(c(n = 400, p = 2, C = 2), c(n = 500, p = 5, C = 3), c(n = 300, p = 10, C = 4))) {
-    d <- make_blobs(cfg[["n"]] + 200, cfg[["p"]], cfg[["C"]], seed = cfg[["p"]])
-    tr <- seq_len(cfg[["n"]])
-    te <- setdiff(seq_len(nrow(d$x)), tr)
-
-    fd <- dann(d$x[tr, ], d$y[tr], k = 7, neighborhood_size = 60, device = "cpu")
-    dd <- dann::dann(d$x[tr, ], d$y[tr], k = 7, neighborhood_size = 60)
-
-    expect_gte(mean(predict(fd, d$x[te, ])$.pred_class == predict(dd, d$x[te, ])$.pred_class), 0.999)
-    expect_gte(prob_match_share(predict(fd, d$x[te, ], "prob"), predict(dd, d$x[te, ], "prob")), 0.999)
-  }
-})
-
-test_that("accuracy matches dann on mlbench problems", {
-  skip_if_no_torch()
-  skip_if_not_installed("dann")
-  problems <- list(
-    circle = function(n) mlbench::mlbench.circle(n, 2),
-    spirals = function(n) mlbench::mlbench.spirals(n, 1, sd = 0.05),
-    normals = function(n) mlbench::mlbench.2dnormals(n, cl = 3, sd = 0.4)
-  )
-  for (nm in names(problems)) {
-    set.seed(11)
-    tr <- problems[[nm]](600)
-    te <- problems[[nm]](400)
-    colnames(tr$x) <- colnames(te$x) <- c("X1", "X2")
-    fd <- dann(tr$x, tr$classes, device = "cpu")
-    dd <- dann::dann(tr$x, tr$classes)
-    acc_f <- mean(predict(fd, te$x)$.pred_class == te$classes)
-    acc_d <- mean(predict(dd, te$x)$.pred_class == te$classes)
-    expect_lt(abs(acc_f - acc_d), 0.02, label = nm)
-  }
-})
-
-test_that("dann's hand-checked problem 2 (rank deficient W) is reproduced", {
-  skip_if_no_torch()
-  xTrain <- cbind(
-    X1 = c(1, 2, 3, 4, 5, 1, 2, 3, 4, 5),
-    X2 = c(6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
-    X3 = c(10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
-  )
-  yTrain <- rep(1:5, each = 2)
-  xTest <- cbind(
-    X1 = c(1, 2, 3, 4, 5, 1, 2, 3, 4, 5),
-    X2 = c(7, 7, 8, 8, 10, 10, 12, 12, 14, 14),
-    X3 = c(10, 9, 8, 7, 6, 5, 4, 3, 2, 1)
-  )
-  m <- dann(xTrain, yTrain, 1, 4, 1, device = "cpu")
-  correct <- factor(c(1, 1, 2, 2, 3, 2, 4, 4, 5, 5), levels = as.character(1:5))
-  expect_equal(predict(m, xTest)$.pred_class, correct)
 })

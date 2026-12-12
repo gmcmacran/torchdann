@@ -19,6 +19,14 @@ Rscript bench/benchmark.R            # dann vs torchdann CPU/CUDA timing + agree
 
 Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the `cuda12.8` R package from `https://mlverse.r-universe.dev`, which provides `libcudart.so.12`. Without it, LibTorch fails to load.
 
+## Tests
+
+Two groups:
+
+- `test_A` to `test_G`: correctness. A–E are ported from dann's own tests (`test_E_print.R` is dann's `test_F_print.R`), with `device = "cpu"` added to every fit; F is dann's thread tests adapted to torch; G covers torchdann's kernel internals. These must not call dann: they validate torchdann on its own.
+- `test_H_compare_dann.R`: programmatic comparison with dann. It covers function names, exports, S3 methods, argument names, order and defaults, model classes and fields, prediction columns, clamping messages and result agreement. Record an intended difference from dann in its `not_ported`, `renamed` or `torch_args` lists.
+- Call dann from tests only through `dann_ref()` (`helper-torch.R`). Test code runs inside torchdann's namespace, and S3 dispatch looks there first, so a plain `dann::dann(Y ~ ., data)` runs torchdann's `dann.formula`.
+
 ## Architecture
 
 Same hardhat stack as dann: generic → methods (data.frame/matrix/formula/recipe/default) → bridge (`mold`, encode outcome, `fix_*_params`) → impl → constructor (`new_dann`/`new_sub_dann`, strict validation via `validate_dann_fields`).

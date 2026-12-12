@@ -7,8 +7,7 @@ skip_if_no_cuda <- function() {
   testthat::skip_if_not(torch::cuda_is_available(), "CUDA is not available")
 }
 
-# Continuous data with no exact distance ties, so torchdann and dann should
-# agree row for row.
+# Continuous data with no exact distance ties.
 make_blobs <- function(n, p, n_classes = 3, seed = 1) {
   set.seed(seed)
   y <- sample(seq_len(n_classes), n, replace = TRUE)
@@ -30,4 +29,22 @@ circle_df <- function(n, seed) {
 # rounding rather than exactly.
 prob_match_share <- function(prob, ref, tol = 1e-4) {
   mean(rowSums(abs(as.matrix(prob) - as.matrix(ref)) > tol) == 0)
+}
+
+# Three classes in two informative dimensions plus four uniform noise columns.
+noisy_normals <- function(n, seed) {
+  set.seed(seed)
+  base <- mlbench::mlbench.2dnormals(n, cl = 3, sd = 0.4)
+  x <- cbind(base$x, matrix(runif(n * 4, -1, 1), n, 4))
+  colnames(x) <- paste0("X", seq_len(ncol(x)))
+  list(x = x, y = base$classes)
+}
+
+# Calls one of dann's generics (dann_ref("dann", ...)) so that S3 dispatch
+# finds dann's methods. Test code runs inside torchdann's namespace, and S3
+# dispatch looks for methods in the calling environment first, so a plain
+# dann::dann(Y ~ ., data) from a test runs torchdann's dann.formula. Calling
+# from the global environment avoids that.
+dann_ref <- function(fun, ...) {
+  do.call(getExportedValue("dann", fun), list(...), envir = globalenv())
 }

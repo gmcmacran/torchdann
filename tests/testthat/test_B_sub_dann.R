@@ -1,11 +1,225 @@
-noisy_normals <- function(n, seed) {
-  set.seed(seed)
-  base <- mlbench::mlbench.2dnormals(n, cl = 3, sd = 0.4)
-  x <- cbind(base$x, matrix(runif(n * 4, -1, 1), n, 4))
-  colnames(x) <- paste0("X", seq_len(ncol(x)))
-  list(x = x, y = base$classes)
-}
+# Ported from the dann package's test_B_sub_dann.R. These tests check torchdann's
+# results on their own; nothing here calls dann. Every fit runs on the CPU, and
+# setup.R limits torch to two threads, per CRAN policy.
+skip_if_no_torch()
 
+library(mlbench, warn.conflicts = FALSE)
+library(dplyr, warn.conflicts = FALSE)
+library(recipes, warn.conflicts = FALSE)
+
+###############################################
+# Test different interfaces
+###############################################
+# dann does not do much during fit.
+# So data does not matter.
+# Confirming all interfaces work and return the
+# same results.
+
+set.seed(1)
+train <- mlbench.2dnormals(1000, cl = 2, r = sqrt(2), sd = .2) |>
+  tibble::as_tibble()
+colnames(train) <- c("X1", "X2", "Y")
+
+xTrain <- train |>
+  select(X1, X2) |>
+  as.matrix()
+
+yTrain <- train |>
+  pull(Y) |>
+  as.numeric() |>
+  as.vector()
+
+rec_obj <- recipe(Y ~ X1 + X2, data = train)
+
+test_that("No errors?", {
+  expect_no_error(sub_dann(train[, 1:2], yTrain, device = "cpu"))
+  expect_no_error(sub_dann(Y ~ X1 + X2, train, device = "cpu"))
+  expect_no_error(sub_dann(xTrain, yTrain, device = "cpu"))
+  expect_no_error(sub_dann(rec_obj, train, device = "cpu"))
+})
+
+rm(train, xTrain, yTrain, rec_obj)
+
+###############################################
+# Create data for checking
+###############################################
+set.seed(1)
+xTest <- matrix(0, nrow = 100, ncol = 2)
+xTrain <- matrix(0, nrow = 100, ncol = 2)
+
+xTrain[, 1] <- runif(100, -10, 1)
+xTrain[, 2] <- runif(100, -1, 1)
+yTrain <- c(rep(1, 50), rep(2, 50))
+
+xTest[, 1] <- runif(100, -1, 1)
+xTest[, 2] <- runif(100, -1, 1)
+
+colnames(xTrain) <- c("X1", "X2")
+colnames(xTest) <- c("X1", "X2")
+
+xTrainDF <- tibble::tibble(X1 = xTrain[, 1], X2 = xTrain[, 2])
+colnames(xTrainDF) <- c("X1", "X2")
+dat <- dplyr::mutate(xTrainDF, Y = yTrain)
+rec_obj <- recipe(formula = Y ~ X1 + X2, data = dat)
+
+###############################################
+# All legitimate values of weighted work
+###############################################
+subDannPreds <- sub_dann(xTrain, yTrain, 2, 5, 1, FALSE, "mcd", 2, device = "cpu")
+test_that("No errors?", {
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 5, 1, FALSE, "mcd", 2, device = "cpu"))
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 5, 1, TRUE, "mcd", 2, device = "cpu"))
+})
+
+###############################################
+# All legitimate values of sphere work
+###############################################
+test_that("Validate structure", {
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 50, 1, FALSE, "mve", 2, device = "cpu"))
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 50, 1, FALSE, "mcd", 2, device = "cpu"))
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 50, 1, FALSE, "classical", 2, device = "cpu"))
+  expect_no_error(sub_dann(xTrain, yTrain, 2, 50, 1, FALSE, "none", 2, device = "cpu"))
+})
+
+###############################################
+# default values match
+###############################################
+test_that("Defalut values match?", {
+  expect_true(formals(dann)$k == formals(sub_dann)$k)
+  expect_true(formals(dann)$neighborhood_size == formals(sub_dann)$neighborhood_size)
+  expect_true(formals(dann)$epsilon == formals(sub_dann)$epsilon)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(sub_dann)$k == formals(sub_dann.data.frame)$k)
+  expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.data.frame)$neighborhood_size)
+  expect_true(formals(sub_dann)$epsilon == formals(sub_dann.data.frame)$epsilon)
+  expect_true(formals(sub_dann)$weighted == formals(sub_dann.data.frame)$weighted)
+  expect_true(formals(sub_dann)$sphere == formals(sub_dann.data.frame)$sphere)
+  expect_true(formals(sub_dann)$numDim == formals(sub_dann.data.frame)$numDim)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(sub_dann)$k == formals(sub_dann.default)$k)
+  expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.default)$neighborhood_size)
+  expect_true(formals(sub_dann)$epsilon == formals(sub_dann.default)$epsilon)
+  expect_true(formals(sub_dann)$weighted == formals(sub_dann.default)$weighted)
+  expect_true(formals(sub_dann)$sphere == formals(sub_dann.default)$sphere)
+  expect_true(formals(sub_dann)$numDim == formals(sub_dann.default)$numDim)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(sub_dann)$k == formals(sub_dann.formula)$k)
+  expect_true(formals(sub_dann)$epsilon == formals(sub_dann.formula)$epsilon)
+  expect_true(formals(sub_dann)$weighted == formals(sub_dann.formula)$weighted)
+  expect_true(formals(sub_dann)$sphere == formals(sub_dann.formula)$sphere)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(sub_dann)$k == formals(sub_dann.matrix)$k)
+  expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.matrix)$neighborhood_size)
+  expect_true(formals(sub_dann)$epsilon == formals(sub_dann.matrix)$epsilon)
+  expect_true(formals(sub_dann)$weighted == formals(sub_dann.matrix)$weighted)
+  expect_true(formals(sub_dann)$sphere == formals(sub_dann.matrix)$sphere)
+  expect_true(formals(sub_dann)$numDim == formals(sub_dann.matrix)$numDim)
+})
+
+test_that("Defalut values match?", {
+  expect_true(formals(sub_dann)$k == formals(sub_dann.recipe)$k)
+  expect_true(formals(sub_dann.formula)$neighborhood_size == formals(sub_dann.recipe)$neighborhood_size)
+  expect_true(formals(sub_dann)$epsilon == formals(sub_dann.recipe)$epsilon)
+  expect_true(formals(sub_dann)$weighted == formals(sub_dann.recipe)$weighted)
+  expect_true(formals(sub_dann)$sphere == formals(sub_dann.recipe)$sphere)
+  expect_true(formals(sub_dann.formula)$numDim == formals(sub_dann.recipe)$numDim)
+})
+
+
+###############################################
+# Input checking
+###############################################
+#######
+# Data checks
+#######
+chars <- matrix("A", nrow = 5, ncol = 2)
+colnames(chars) <- c("X1", "X2")
+test_that("Nonnumeric inputs error", {
+  expect_error(sub_dann(chars, yTrain, 3, 10, 1, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, chars, 3, 10, 1, device = "cpu"), NULL)
+})
+rm(chars)
+
+missingValues <- xTrain
+missingValues[1, 1] <- NA
+test_that("Missing values in inputs error", {
+  expect_error(sub_dann(missingValues, yTrain, device = "cpu"), NULL)
+})
+missingValues <- yTrain
+missingValues[1] <- NA
+test_that("Missing values in inputs error", {
+  expect_error(sub_dann(xTrain, missingValues, device = "cpu"), NULL)
+})
+rm(missingValues)
+
+xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
+yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
+test_that("Differnet number of rows in xTrain and yTrain error.", {
+  expect_error(sub_dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
+})
+rm(xTrainrowMissing, yTrainrowMissing)
+
+noDataxTrain <- xTrain[0, ]
+noDatayTrain <- yTrain[0]
+test_that("No rows in inputs error", {
+  expect_error(sub_dann(noDataxTrain, noDatayTrain, xTest, device = "cpu"), NULL)
+})
+rm(noDataxTrain, noDatayTrain)
+
+#######
+# non data checks
+#######
+test_that("k checks works", {
+  expect_message(sub_dann(xTrain, yTrain, "3", 100, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 100000, 100, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 0, 3, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+})
+
+test_that("neighborhood_size checks works", {
+  expect_message(sub_dann(xTrain, yTrain, 2, "3", 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 2, 100000, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 2, 0, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 4, 3, 1, FALSE, "mcd", 2, device = "cpu"), NULL)
+})
+
+test_that("epsilon checks works", {
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, "1", FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 2, 2, -1, FALSE, "mcd", 2, device = "cpu"), NULL)
+})
+
+test_that("weighted checks works", {
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, "TRUE", "mcd", 2, device = "cpu"), NULL)
+})
+
+test_that("sphere checks works", {
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, FALSE, 2, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "foo", 2, device = "cpu"), NULL)
+})
+
+test_that("numDim checks works", {
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "mcd", "2", device = "cpu"), NULL)
+  expect_message(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "mcd", 0, device = "cpu"), NULL)
+})
+
+test_that("... checks works", {
+  expect_error(sub_dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(sub_dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(sub_dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(sub_dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+})
+
+###############################################
+# torchdann: stored subspace and numDim clamping
+###############################################
 test_that("all interfaces fit and store the subspace", {
   d <- noisy_normals(200, 1)
   df <- as.data.frame(d$x)
@@ -25,7 +239,7 @@ test_that("all interfaces fit and store the subspace", {
   }
 })
 
-test_that("numDim is clamped", {
+test_that("numDim is clamped to the stated values", {
   d <- noisy_normals(150, 2)
   expect_message(m <- sub_dann(d$x, d$y, numDim = 0, device = "cpu"), "numDim cannot be less than one")
   expect_equal(m$numDim, 1)
@@ -33,56 +247,9 @@ test_that("numDim is clamped", {
   expect_equal(m$numDim, 6)
 })
 
-test_that("bad input errors", {
+test_that("bad sub_dann input errors with clear messages", {
   d <- noisy_normals(150, 3)
   expect_error(sub_dann(1:10, device = "cpu"), "not defined")
   expect_error(sub_dann(d$x, d$y, sphere = "bad", device = "cpu"), "sphere")
   expect_error(sub_dann(d$x, d$y, weighted = NA, device = "cpu"), "weighted")
-})
-
-test_that("print shows parameters", {
-  d <- noisy_normals(150, 4)
-  m <- sub_dann(d$x, d$y, numDim = 2, device = "cpu")
-  expect_output(print(m), "numDim : 2")
-  expect_output(print(m), "sphere : mcd")
-})
-
-test_that("predictions have the right structure", {
-  skip_if_no_torch()
-  d <- noisy_normals(300, 5)
-  m <- sub_dann(d$x, d$y, numDim = 2, device = "cpu")
-  cls <- predict(m, d$x)
-  prob <- predict(m, d$x, "prob")
-  expect_named(cls, ".pred_class")
-  expect_named(prob, c(".pred_1", ".pred_2", ".pred_3"))
-  expect_equal(rowSums(as.matrix(prob)), rep(1, 300))
-  expect_error(predict(m, d$x[, 1:3]))
-})
-
-test_that("matches dann::sub_dann", {
-  skip_if_no_torch()
-  skip_if_not_installed("dann")
-  tr <- noisy_normals(500, 6)
-  te <- noisy_normals(300, 7)
-  for (nd in c(1, 2, 6)) {
-    # sphere = "mcd" samples at random, so fit both from the same seed.
-    set.seed(100 + nd)
-    fm <- sub_dann(tr$x, tr$y, numDim = nd, device = "cpu")
-    set.seed(100 + nd)
-    dm <- suppressMessages(dann::sub_dann(tr$x, tr$y, numDim = nd))
-    agree <- mean(predict(fm, te$x)$.pred_class == predict(dm, te$x)$.pred_class)
-    expect_gte(agree, 0.995, label = paste("numDim", nd))
-  }
-})
-
-test_that("sub_dann ignores noise dimensions better than dann", {
-  skip_if_no_torch()
-  tr <- noisy_normals(600, 8)
-  te <- noisy_normals(400, 9)
-  sub <- sub_dann(tr$x, tr$y, numDim = 2, device = "cpu")
-  full <- dann(tr$x, tr$y, device = "cpu")
-  acc_sub <- mean(predict(sub, te$x)$.pred_class == te$y)
-  acc_full <- mean(predict(full, te$x)$.pred_class == te$y)
-  expect_gt(acc_sub, 0.8)
-  expect_gte(acc_sub, acc_full - 0.02)
 })

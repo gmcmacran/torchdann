@@ -1,3 +1,5 @@
+# torchdann's own kernel tests: batching, memory, numerical paths, devices
+# and serialization. Nothing here calls dann.
 ###############################################
 # Kernel invariances and edge cases
 ###############################################
@@ -48,24 +50,6 @@ test_that("GEMM and difference-tensor distances agree", {
   )
 })
 
-test_that("rank-deficient neighborhoods match dann", {
-  skip_if_no_torch()
-  skip_if_not_installed("dann")
-  # P = 50 with a neighborhood of 50: W is rank deficient. Computing
-  # everything in float32 agreed with dann on only 76% of rows here.
-  d <- make_blobs(2300, 50, 3, seed = 29)
-  tr <- 1:2000
-  te <- 2001:2300
-  dd <- dann::dann(d$x[tr, ], d$y[tr], k = 5, neighborhood_size = 50)
-  ref <- predict(dd, d$x[te, ])
-
-  m32 <- dann(d$x[tr, ], d$y[tr], k = 5, neighborhood_size = 50, device = "cpu")
-  expect_equal(predict(m32, d$x[te, ]), ref)
-
-  skip_if_not(torch::cuda_is_available(), "CUDA is not available")
-  expect_equal(predict(m32, d$x[te, ], device = "cuda"), ref)
-})
-
 test_that("Cholesky path matches the eigendecomposition path", {
   skip_if_no_torch()
   d <- make_blobs(700, 8, 3, seed = 30)
@@ -99,20 +83,6 @@ test_that("rank deficient neighborhoods are rescued", {
     do.call(dann_votes_torch, args),
     do.call(dann_votes_torch, c(args, inverse = "eigh"))
   )
-})
-
-test_that("matches dann at the default neighborhood size", {
-  skip_if_no_torch()
-  skip_if_not_installed("dann")
-  for (p in c(10, 50)) {
-    d <- make_blobs(3000, p, 3, seed = 32 + p)
-    tr <- 1:2500
-    te <- 2501:3000
-    ref <- predict(dann::dann(d$x[tr, ], d$y[tr]), d$x[te, ])$.pred_class
-    m <- dann(d$x[tr, ], d$y[tr], device = "cpu")
-    agree <- mean(predict(m, d$x[te, ])$.pred_class == ref)
-    expect_gte(agree, 0.999, label = paste("P =", p))
-  }
 })
 
 test_that("edge cases run", {
