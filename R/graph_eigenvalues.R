@@ -5,10 +5,8 @@
 graph_eigenvalues_base <- function(xTrain, yTrain,
                                    neighborhood_size = max(floor(nrow(xTrain) / 5), 50),
                                    weighted = FALSE, sphere = "mcd") {
-  # Missing values.
-  if (anyNA(xTrain)) {
-    stop("'xTrain' should not have any NA values.", call. = FALSE)
-  }
+  # Missing and non-finite values.
+  check_finite_predictors(xTrain, "'xTrain'")
   if (anyNA(yTrain)) {
     stop("'yTrain' should not have any NA values.", call. = FALSE)
   }
