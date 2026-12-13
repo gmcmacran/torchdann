@@ -157,6 +157,23 @@ test_that("Missing values in inputs error", {
 })
 rm(missingValues)
 
+test_that("non-finite predictors error at fit time", {
+  for (value in c(Inf, -Inf, NaN)) {
+    bad <- xTrain
+    bad[1, 1] <- value
+    # sphere = "none" skips fpc's own finite check, so it fitted before.
+    for (sphere in c("mcd", "none")) {
+      expect_error(
+        sub_dann(bad, yTrain, sphere = sphere, device = "cpu"), "Inf",
+        label = paste(format(value), sphere)
+      )
+    }
+    badTrain <- dat
+    badTrain$X1[1] <- value
+    expect_error(sub_dann(Y ~ X1 + X2, badTrain, device = "cpu"), "Inf", label = format(value))
+  }
+})
+
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
 test_that("Differnet number of rows in xTrain and yTrain error.", {

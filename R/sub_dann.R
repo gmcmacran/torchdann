@@ -80,6 +80,7 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
 
   predictors <- as.matrix(processed$predictors)
   hardhat::validate_predictors_are_numeric(predictors)
+  check_finite_predictors(predictors)
 
   outcomes <- processed$outcomes[[1]]
   hardhat::validate_outcomes_are_univariate(outcomes)

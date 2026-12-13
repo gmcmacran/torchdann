@@ -119,6 +119,17 @@ test_that("Missing values in inputs error", {
 })
 rm(missingValues)
 
+test_that("non-finite predictors error at fit time", {
+  for (value in c(Inf, -Inf, NaN)) {
+    bad <- xTrain
+    bad[1, 1] <- value
+    expect_error(dann(bad, yTrain, device = "cpu"), "Inf", label = format(value))
+    badTrain <- dat
+    badTrain$X1[1] <- value
+    expect_error(dann(Y ~ X1 + X2, badTrain, device = "cpu"), "Inf", label = format(value))
+  }
+})
+
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
 test_that("Differnet number of rows in xTrain and yTrain error.", {

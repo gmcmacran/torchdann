@@ -163,6 +163,20 @@ test_that("missing values error", {
   expect_error(graph_eigenvalues_base(xTrain, missingValues, 50), "NA values")
 })
 
+test_that("non-finite predictors error", {
+  for (value in c(Inf, -Inf, NaN)) {
+    bad <- xTrain
+    bad[1, 1] <- value
+    # sphere = "none" skips fpc's own finite check.
+    for (sphere in c("classical", "none")) {
+      expect_error(
+        graph_eigenvalues(bad, yTrain, 50, FALSE, sphere), "Inf",
+        label = paste(format(value), sphere)
+      )
+    }
+  }
+})
+
 test_that("different numbers of rows error", {
   expect_error(graph_eigenvalues(xTrain[-1, ], yTrain))
   expect_error(graph_eigenvalues(xTrain, yTrain[-1]))
