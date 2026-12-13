@@ -23,8 +23,19 @@ knitr::opts_chunk$set(
 <!-- badges: end -->
 
 Hastie and Tibshirani's Discriminant Adaptive Nearest Neighbor Classification
-in R, built on [torch](https://torch.mlverse.org/) so prediction runs on a GPU
-or the CPU.
+in R, built on [torch](https://torch.mlverse.org/) so computations can runs on a GPU
+or the CPU. 
+
+This package is a drop in replacement for [dann](https://CRAN.R-project.org/package=dann). The main advantage is a **significant** speed up if a G.P.U. is available. Modest speed up on C.P.U. The main disadvantage is depending on a deep learning framework usually adds complex dependency management. This package uses R's native [torch](https://cran.r-project.org/web/packages/torch/index.html). Python is not needed, which should simplifies dependency management.
+
+This package returns base R types (dataframes, matrices, etc.) It does not return torch tensors. Once torch is installed and working, the deep learning framework is mostly abstracted away.
+
+```{r install, eval = FALSE}
+install.packages("torchdann")
+torch::install_torch()
+```
+
+R's torch does not currently AMD G.P.U. or Intel G.P.U. support. torchdann users with this hardware will have to use their C.P.U.s
 
 ## Package Introduction
 
@@ -42,26 +53,7 @@ Models:
 -   sub_dann
 
 This package implements the dann and sub-dann models described in section 4.1
-of the publication. Each test point gets its own neighborhood shape, which
-makes dann expensive to predict with. torchdann predicts many test points at
-once in batches, on an NVIDIA GPU (CUDA), an Apple GPU (MPS) or the CPU.
-
-## Installation
-
-Install torchdann from CRAN, then download the LibTorch libraries torch runs
-on. That second step is needed once per machine.
-
-```{r install, eval = FALSE}
-install.packages("torchdann")
-torch::install_torch()
-```
-
-Or the development version from GitHub:
-
-```{r install-dev, eval = FALSE}
-# install.packages("pak")
-pak::pak("gmcmacran/torchdann")
-```
+of the publication.
 
 ## Example 1: dann
 
@@ -241,7 +233,7 @@ sub_dann_yhat <- test |>
 roc_auc(data = sub_dann_yhat, truth = Y, event_level = "first", .pred_1)
 ```
 
-## Devices and speed
+## Hardware Considerations
 
 Both models take two more arguments, which can also be passed to predict to
 override them for one call.
@@ -258,37 +250,3 @@ predict(model, test, type = "prob", device = "cpu", batch_size = 256)
 ```
 
 On the CPU, `dann_set_threads()` sets how many threads torch uses.
-
-Prediction time for 2,000 test points with k = 5 and a neighborhood size of
-`max(N / 5, 50)`, on an RTX 5090 and a 16-thread CPU (seconds, median of three
-runs):
-
-| Training rows | Predictors | GPU | CPU |
-|---|---|---|---|
-| 1,000   | 10 | 0.010 | 0.022 |
-| 1,000   | 50 | 0.015 | 0.115 |
-| 10,000  | 10 | 0.013 | 0.119 |
-| 10,000  | 50 | 0.023 | 0.395 |
-| 100,000 | 10 | 0.075 | 1.28  |
-| 100,000 | 50 | 0.213 | 13.7  |
-
-Neighborhoods smaller than about the number of predictors are slower. Their
-covariance matrices are singular, and the fallback that handles them runs on
-the CPU when there are more than 32 predictors.
-
-Most of the work runs in float32, which GPUs run many times faster than
-float64. The steps where float32 is not accurate enough (inverting each
-neighborhood's covariance matrix and ranking the final k neighbors) run in
-float64, except on Apple GPUs, which have no float64. In benchmarks, at least
-99.9% of predicted probabilities agreed with a float64 computation to within
-1e-4.
-
-Fitted models hold only plain R objects, so they can be saved with `saveRDS()`
-and sent to parallel workers.
-
-## Related package
-
-The [dann](https://github.com/gmcmacran/dann) package implements the same
-models in C++ for the CPU, with the same function names and arguments. When
-both packages are attached, one masks the other. Call `torchdann::dann()` or
-`dann::dann()` to choose.

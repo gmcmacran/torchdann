@@ -26,7 +26,7 @@
 
 \item{epsilon}{Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.}
 
-\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device.}
+\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device. torch has no AMD or Intel GPU support, so on those machines prediction runs on the CPU.}
 
 \item{batch_size}{Number of test observations processed at once. NULL (the default) picks one from the memory budget in \code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.}
 

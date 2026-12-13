@@ -78,7 +78,7 @@ dann_bridge <- function(processed, k, neighborhood_size, epsilon, device, batch_
 #' @param k The number of nearest neighbors used to classify a point. Identical to k in standard k nearest neighbors.
 #' @param neighborhood_size The number of nearest neighbors used to estimate the between and within class covariance matrices that shape the neighborhood.
 #' @param epsilon Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.
-#' @param device Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:<n>" and "mps" force a device.
+#' @param device Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:<n>" and "mps" force a device. torch has no AMD or Intel GPU support, so on those machines prediction runs on the CPU.
 #' @param batch_size Number of test observations processed at once. NULL (the default) picks one from the memory budget in `options(torchdann.memory_budget)`, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.
 #' @return An S3 class of type torch_dann.
 #' @details
