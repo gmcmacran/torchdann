@@ -22,48 +22,60 @@ knitr::opts_chunk$set(
 [![CRAN status](https://www.r-pkg.org/badges/version/torchdann)](https://cran.r-project.org/package=torchdann)
 <!-- badges: end -->
 
-Hastie and Tibshirani's Discriminant Adaptive Nearest Neighbor Classification
-in R, built on [torch](https://torch.mlverse.org/) so computations can runs on a GPU
-or the CPU. 
+Discriminant Adaptive Nearest Neighbor Classification by Hastie and Tibshirani,
+implemented in R with [torch](https://torch.mlverse.org/) so prediction can run
+on a GPU or the CPU.
 
-This package is a drop in replacement for [dann](https://CRAN.R-project.org/package=dann). The main advantage is a **significant** speed up if a G.P.U. is available. Modest speed up on C.P.U. The main disadvantage is depending on a deep learning framework usually adds complex dependency management. This package uses R's native [torch](https://cran.r-project.org/web/packages/torch/index.html). Python is not needed, which should simplifies dependency management.
+`torchdann` provides the same modeling arguments and defaults as
+[`dann`](https://CRAN.R-project.org/package=dann), plus controls for the device
+and prediction batch size. GPU prediction can be substantially faster, while
+CPU performance also benefits from batched tensor operations. The tradeoff is
+the additional LibTorch dependency. The package uses R's native
+[`torch`](https://cran.r-project.org/package=torch), so Python is not required.
 
-This package returns base R types (dataframes, matrices, etc.) It does not return torch tensors. Once torch is installed and working, the deep learning framework is mostly abstracted away.
+Fitted models store ordinary R objects rather than torch tensors, so they can be
+serialized with `saveRDS()` and used by parallel workers. Predictions are
+returned as tibbles that follow tidymodels conventions.
 
 ```{r install, eval = FALSE}
 install.packages("torchdann")
+# LibTorch is normally installed automatically in an interactive session.
+# If needed, install it manually:
 torch::install_torch()
 ```
 
-R's torch does not currently support AMD G.P.U.s or Intel G.P.U.s. torchdann users with this hardware will have to use their C.P.U.s
+GPU prediction uses CUDA on supported NVIDIA hardware or MPS on supported Macs.
+Other systems use the CPU.
 
 ## Package Introduction
 
-In k nearest neighbors, the shape of the neighborhood is usually circular.
-Discriminant Adaptive Nearest Neighbor (dann) is a variation of k nearest
-neighbors where the shape of the neighborhood is data driven. The neighborhood
+In k-nearest neighbors, the neighborhood is usually circular. Discriminant
+Adaptive Nearest Neighbor (`dann`) is a variation in which the neighborhood
+shape is data-driven. The neighborhood
 is elongated along class boundaries and shrunk in the orthogonal direction.
 See [Discriminant Adaptive Nearest Neighbor
 Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf) by
 Hastie and Tibshirani.
 
-Models:
+The package implements two models:
 
--   dann
--   sub_dann
+-   `dann()`
+-   `sub_dann()`
 
-This package implements the dann and sub-dann models described in section 4.1
+These are the DANN and sub-DANN models described in Section 4.1
 of the publication.
 
-## Example 1: dann
+## Example 1: `dann()`
 
 Arguments:
 
--   k - The number of nearest neighbors used to classify a point. Identical to
-    k in standard k nearest neighbors.
--   neighborhood_size - The number of nearest neighbors used to estimate a
-    good shape for the neighborhood.
--   epsilon - Softening parameter. Usually has the least effect on performance.
+-   `k`: Number of nearest neighbors used to classify a point, as in standard
+    k-nearest neighbors.
+-   `neighborhood_size`: Number of nearest neighbors used to estimate the
+    between-class and within-class covariance matrices that shape the
+    neighborhood.
+-   `epsilon`: Softening parameter that keeps the neighborhood from collapsing
+    onto a class boundary. The publication uses `1`.
 
 In this example, data is simulated. The overall trend is a circle inside a
 square.
@@ -89,13 +101,13 @@ ggplot(train, aes(x = X1, y = X2, colour = as.factor(Y))) +
   labs(title = "Train Data", colour = "Y")
 ```
 
-To train a model, call dann.
+Fit the model with `dann()`.
 
 ```{r CircleTwo}
 model <- dann(formula = Y ~ X1 + X2, data = train, k = 5, neighborhood_size = 50, epsilon = 1)
 ```
 
-To get class predictions, call predict with type equal to "class".
+Use `predict()` with `type = "class"` for class predictions.
 
 ```{r CircleThree}
 # Create test data
@@ -109,34 +121,31 @@ yhat <- predict(object = model, new_data = test, type = "class")
 yhat
 ```
 
-To get probabilities, call predict with type equal to "prob".
+Use `type = "prob"` for class probabilities.
 
 ```{r CircleFour}
 yhat <- predict(object = model, new_data = test, type = "prob")
 yhat
 ```
 
-## Example 2: sub_dann
+## Example 2: `sub_dann()`
 
-dann struggles when unrelated variables are intermingled with informative
-ones. sub_dann deals with this by projecting the data onto a lower dimensional
-subspace and then running dann on that subspace. In general, it does better
-than dann in this situation.
+`dann()` can struggle when unrelated predictors are mixed with informative
+ones. `sub_dann()` first projects the data onto a lower-dimensional subspace
+and then applies DANN there. This can improve performance when many predictors
+contain little class information.
 
 Arguments:
 
--   k - The number of nearest neighbors used to classify a point. Identical to
-    k in standard k nearest neighbors.
--   neighborhood_size - The number of nearest neighbors used to estimate a
-    good shape for the neighborhood.
--   epsilon - Softening parameter. Usually has the least effect on performance.
--   weighted - Should the individual between class covariance matrices be
-    weighted? FALSE matches the original publication.
--   sphere - Type of covariance matrix used to sphere the data.
--   numDim - The number of dimensions to project the predictor variables on
-    to.
+-   `k`, `neighborhood_size`, and `epsilon`: The same model parameters used by
+    `dann()`.
+-   `weighted`: Whether to weight the between-class covariance matrices.
+    `FALSE` matches the publication.
+-   `sphere`: Covariance estimator used to sphere the data.
+-   `numDim`: Number of dimensions retained in the projected subspace.
 
-In the example below, 2 variables are related to the outcome and 5 are not.
+In the example below, two predictors are related to the outcome and five are
+not.
 
 ```{r exampleP1}
 ######################
@@ -172,8 +181,8 @@ test <- test |>
   )
 ```
 
-For sub_dann, the dimension of the subspace should be chosen based on the
-number of large eigenvalues. The graph suggests 2 (the correct answer).
+Choose the subspace dimension from the number of large eigenvalues. Here,
+`graph_eigenvalues()` suggests retaining two dimensions.
 
 ```{r graph}
 knitr::opts_chunk$set(echo = TRUE, fig.width = 10, fig.height = 10)
@@ -196,9 +205,9 @@ dann_model <- dann(
   epsilon = 1
 )
 
-# numDim based on large eigenvalues
-# weighted, sphere, and neighborhood_size kept consistent between sub_dann and graph_eigenvalues
-# sphere = "mcd" is random, so the same seed gives the same subspace as the graph
+# Choose numDim from the large eigenvalues.
+# Keep weighted, sphere, and neighborhood_size consistent with graph_eigenvalues().
+# sphere = "mcd" is random, so reuse the seed to obtain the same subspace.
 set.seed(1)
 sub_dann_model <- sub_dann(
   formula = Y ~ X1 + X2 + U1 + U2 + U3 + U4 + U5,
@@ -212,7 +221,8 @@ sub_dann_model <- sub_dann(
 )
 ```
 
-As expected, the dann model fit on all seven variables has the lower AUC.
+As expected, the `dann()` model fitted on all seven predictors has the lower
+AUC.
 
 ```{r exampleP3}
 library(yardstick)
@@ -223,7 +233,7 @@ dann_yhat <- test |>
 roc_auc(data = dann_yhat, truth = Y, event_level = "first", .pred_1)
 ```
 
-sub_dann, fit on the two dimensional subspace, does better.
+The `sub_dann()` model fitted in the two-dimensional subspace performs better.
 
 ```{r exampleP4}
 sub_dann_yhat <- predict(object = sub_dann_model, new_data = test, type = "prob")
@@ -235,18 +245,19 @@ roc_auc(data = sub_dann_yhat, truth = Y, event_level = "first", .pred_1)
 
 ## Hardware Considerations
 
-Both models take two more arguments, which can also be passed to predict to
-override them for one call.
+Both models accept two hardware-related arguments. They can also be passed to
+`predict()` to override the stored values for one call.
 
--   device - Where to predict. "auto" (the default) uses a CUDA GPU if there
-    is one, then an Apple GPU, then the CPU. Also "cpu", "cuda", "cuda:1",
-    "mps".
--   batch_size - Test points predicted together. NULL (the default) sizes
-    batches from `options(torchdann.memory_budget)`, in bytes: 4e9 on CUDA and
-    1e9 elsewhere.
+-   `device`: Where prediction runs. `"auto"` (the default) selects CUDA, then
+    MPS, then the CPU. Use `"cpu"`, `"cuda"`, `"cuda:<n>"`, or `"mps"` to
+    request a specific backend. The value is resolved when prediction begins.
+-   `batch_size`: Number of test observations processed together. `NULL` (the
+    default) sizes batches from `options(torchdann.memory_budget)`, measured in
+    bytes. The default budget is 4e9 on CUDA and 1e9 elsewhere.
 
 ```{r device, eval = FALSE}
 predict(model, test, type = "prob", device = "cpu", batch_size = 256)
 ```
 
-On the CPU, `dann_set_threads()` sets how many threads torch uses.
+On the CPU, `dann_set_threads()` controls torch's global intra-operation thread
+pool. It does not affect GPU prediction.

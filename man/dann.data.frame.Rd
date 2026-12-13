@@ -18,29 +18,45 @@
 \arguments{
 \item{x}{A data frame.}
 
-\item{y}{A vector of outcomes. Numeric, character, and factor are all accepted.}
+\item{y}{A numeric, character, or factor outcome vector.}
 
-\item{k}{The number of nearest neighbors used to classify a point. Identical to k in standard k nearest neighbors.}
+\item{k}{Number of nearest neighbors used to classify a point, as in
+standard k-nearest neighbors.}
 
-\item{neighborhood_size}{The number of nearest neighbors used to estimate the between and within class covariance matrices that shape the neighborhood.}
+\item{neighborhood_size}{Number of nearest neighbors used to estimate the
+between-class and within-class covariance matrices that shape the
+neighborhood.}
 
-\item{epsilon}{Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.}
+\item{epsilon}{Softening parameter. It scales the identity matrix added to
+the between-class covariance, which keeps the neighborhood from collapsing
+onto a class boundary. The publication uses \code{1}.}
 
-\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device. torch has no AMD or Intel GPU support, so on those machines prediction runs on the CPU.}
+\item{device}{Where prediction runs. \code{"auto"} (the default) selects CUDA,
+then MPS, then the CPU, and is resolved each time the model predicts.
+\code{"cpu"}, \code{"cuda"}, \code{"cuda:<n>"}, and \code{"mps"} request a specific backend.}
 
-\item{batch_size}{Number of test observations processed at once. NULL (the default) picks one from the memory budget in \code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.}
+\item{batch_size}{Number of test observations processed at once. \code{NULL} (the
+default) chooses a size from the memory budget in
+\code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and
+1e9 bytes elsewhere.}
 
-\item{...}{Additional parameters passed to methods.}
+\item{...}{Additional arguments passed to methods.}
 }
 \value{
-An S3 class of type torch_dann.
+An object of class \code{torch_dann}.
 }
 \description{
 Discriminant Adaptive Nearest Neighbor Classification with torch
 }
 \details{
-This is a torch implementation of Hastie and Tibshirani's \href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}. It uses the same method as \code{dann::dann()},
-with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized: most of the work runs in float32, and the steps where float32 is not accurate enough run in float64 (except on Apple GPUs, which have no float64). Ties are broken differently.
+This is a torch implementation of
+\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}
+by Hastie and Tibshirani.
+It uses the same modeling arguments and defaults as \code{dann::dann()}, plus
+\code{device} and \code{batch_size}, and processes test observations in batches on a
+CPU or GPU. Most computation uses float32. Numerically sensitive steps use
+float64, except on MPS, which does not support it. Distance ties can be
+resolved differently from \code{dann}.
 }
 \examples{
 \donttest{

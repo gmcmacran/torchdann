@@ -2,12 +2,12 @@
 % Please edit documentation in R/print.R
 \name{print.torch_sub_dann}
 \alias{print.torch_sub_dann}
-\title{Print torch_sub_dann model}
+\title{Print a torch_sub_dann Model}
 \usage{
 \method{print}{torch_sub_dann}(x, ...)
 }
 \arguments{
-\item{x}{A torch_sub_dann model.}
+\item{x}{A \code{torch_sub_dann} model.}
 
 \item{...}{Not used.}
 }
@@ -15,7 +15,7 @@
 The model, invisibly. Called for the side effect of printing.
 }
 \description{
-Print torch_sub_dann model
+Print a torch_sub_dann Model
 }
 \examples{
 \donttest{

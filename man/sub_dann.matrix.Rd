@@ -2,7 +2,7 @@
 % Please edit documentation in R/sub_dann.R
 \name{sub_dann.matrix}
 \alias{sub_dann.matrix}
-\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch}
+\title{Discriminant Adaptive Nearest Neighbor with Subspace Reduction}
 \usage{
 \method{sub_dann}{matrix}(
   x,
@@ -21,43 +21,56 @@
 \arguments{
 \item{x}{A matrix.}
 
-\item{y}{A vector of outcomes. Numeric, character, and factor are all accepted.}
+\item{y}{A numeric, character, or factor outcome vector.}
 
-\item{k}{The number of nearest neighbors used to classify a point. Identical to k in standard k nearest neighbors.}
+\item{k}{Number of nearest neighbors used to classify a point, as in
+standard k-nearest neighbors.}
 
-\item{neighborhood_size}{The number of nearest neighbors used to estimate the between and within class covariance matrices that shape the neighborhood.}
+\item{neighborhood_size}{Number of nearest neighbors used to estimate the
+between-class and within-class covariance matrices that shape the
+neighborhood.}
 
-\item{epsilon}{Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.}
+\item{epsilon}{Softening parameter. It scales the identity matrix added to
+the between-class covariance, which keeps the neighborhood from collapsing
+onto a class boundary. The publication uses \code{1}.}
 
-\item{weighted}{Should the between class covariance matrices be weighted? FALSE matches the publication. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
+\item{weighted}{Whether to weight the between-class covariance matrices.
+\code{FALSE} matches the publication. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
 
-\item{sphere}{Type of covariance matrix used to sphere the data. One of "mcd", "mve", "classical", or "none". Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
+\item{sphere}{Covariance estimator used to sphere the data. One of \code{"mcd"},
+\code{"mve"}, \code{"classical"}, or \code{"none"}. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
 
-\item{numDim}{Dimension of subspace used by dann. See \code{\link[fpc:ncoord]{fpc::ncoord()}} for details.}
+\item{numDim}{Number of dimensions retained in the subspace. See
+\code{\link[fpc:ncoord]{fpc::ncoord()}} for details.}
 
-\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device. torch has no AMD or Intel GPU support, so on those machines prediction runs on the CPU.}
+\item{device}{Where prediction runs. \code{"auto"} (the default) selects CUDA,
+then MPS, then the CPU, and is resolved each time the model predicts.
+\code{"cpu"}, \code{"cuda"}, \code{"cuda:<n>"}, and \code{"mps"} request a specific backend.}
 
-\item{batch_size}{Number of test observations processed at once. NULL (the default) picks one from the memory budget in \code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.}
+\item{batch_size}{Number of test observations processed at once. \code{NULL} (the
+default) chooses a size from the memory budget in
+\code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and
+1e9 bytes elsewhere.}
 
-\item{...}{Additional parameters passed to methods.}
+\item{...}{Additional arguments passed to methods.}
 }
 \value{
-An S3 class of type torch_sub_dann.
+An object of class \code{torch_sub_dann}.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+Discriminant Adaptive Nearest Neighbor with Subspace Reduction
 }
 \details{
 \code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
 \code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
 well they separate the classes across local neighborhoods. Prediction
 projects the training and test data onto the first \code{numDim} of them and
-classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
-carry no class information.
+classifies there with the same torch DANN kernel used by \code{\link[=dann]{dann()}}. This can
+help when many predictors carry little class information.
 
 To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
-neighborhood_size, weighted and sphere, and keep the directions before the
-eigenvalues level off. A fitted model stores the same eigenvalues in
+\code{neighborhood_size}, \code{weighted}, and \code{sphere}, and keep the directions before
+the eigenvalues level off. A fitted model stores the same eigenvalues in
 \code{model$subspace$ev}.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call

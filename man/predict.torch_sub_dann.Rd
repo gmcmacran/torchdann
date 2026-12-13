@@ -2,7 +2,7 @@
 % Please edit documentation in R/sub_dann.R
 \name{predict.torch_sub_dann}
 \alias{predict.torch_sub_dann}
-\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch}
+\title{Discriminant Adaptive Nearest Neighbor with Subspace Reduction}
 \usage{
 \method{predict}{torch_sub_dann}(
   object,
@@ -14,34 +14,35 @@
 )
 }
 \arguments{
-\item{object}{A fitted model of class torch_sub_dann.}
+\item{object}{A fitted model of class \code{torch_sub_dann}.}
 
 \item{new_data}{A data frame or matrix of predictors to score.}
 
-\item{type}{Type of prediction. One of "class" or "prob".}
+\item{type}{Type of prediction. One of \code{"class"} or \code{"prob"}.}
 
 \item{...}{Not used.}
 
 \item{device, batch_size}{Override the values stored on the model for this
-call only. NULL (the default) uses the stored values.}
+call only. \code{NULL} (the default) uses the stored values.}
 }
 \value{
-A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+A tibble of predicted classes or class probabilities that follows
+tidymodels conventions.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+Discriminant Adaptive Nearest Neighbor with Subspace Reduction
 }
 \details{
 \code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
 \code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
 well they separate the classes across local neighborhoods. Prediction
 projects the training and test data onto the first \code{numDim} of them and
-classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
-carry no class information.
+classifies there with the same torch DANN kernel used by \code{\link[=dann]{dann()}}. This can
+help when many predictors carry little class information.
 
 To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
-neighborhood_size, weighted and sphere, and keep the directions before the
-eigenvalues level off. A fitted model stores the same eigenvalues in
+\code{neighborhood_size}, \code{weighted}, and \code{sphere}, and keep the directions before
+the eigenvalues level off. A fitted model stores the same eigenvalues in
 \code{model$subspace$ev}.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
@@ -54,7 +55,7 @@ if (dann_torch_available()) {
   library(mlbench)
   library(dplyr)
 
-  dann_set_threads(2) # cran thread limit
+  dann_set_threads(2) # CRAN thread limit
 
   set.seed(1)
   train <- mlbench.circle(300, 2) |>

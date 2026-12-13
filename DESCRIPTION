@@ -4,15 +4,15 @@ Title: Discriminant Adaptive Nearest Neighbor Classification with 'torch'
 Version: 0.1.0
 Authors@R:
     person("Greg", "McMahan", , "gmcmacran@gmail.com", role = c("aut", "cre"))
-Description: Discriminant Adaptive Nearest Neighbor Classification and its
-    subspace variant from Hastie and Tibshirani (1996)
-    <https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf>, implemented in
-    'torch'. Prediction is batched over test observations and runs on the CPU
-    or a GPU.
+Description: Implements Discriminant Adaptive Nearest Neighbor Classification
+    and its subspace variant from Hastie and Tibshirani (1996)
+    <https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf> using 'torch'.
+    Prediction is batched over test observations and can run on a CPU or GPU.
 License: MIT + file LICENSE
 URL: https://github.com/gmcmacran/torchdann
 BugReports: https://github.com/gmcmacran/torchdann/issues
 Encoding: UTF-8
+Language: en-US
 Depends: R (>= 4.5.0)
 Imports:
     torch (>= 0.17.0),

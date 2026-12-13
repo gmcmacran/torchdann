@@ -113,23 +113,26 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
 #################
 # User interface
 #################
-#' @title Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+#' @title Discriminant Adaptive Nearest Neighbor with Subspace Reduction
 #' @inheritParams dann
-#' @param weighted Should the between class covariance matrices be weighted? FALSE matches the publication. Passed to [fpc::ncoord()].
-#' @param sphere Type of covariance matrix used to sphere the data. One of "mcd", "mve", "classical", or "none". Passed to [fpc::ncoord()].
-#' @param numDim Dimension of subspace used by dann. See [fpc::ncoord()] for details.
-#' @return An S3 class of type torch_sub_dann.
+#' @param weighted Whether to weight the between-class covariance matrices.
+#'   `FALSE` matches the publication. Passed to [fpc::ncoord()].
+#' @param sphere Covariance estimator used to sphere the data. One of `"mcd"`,
+#'   `"mve"`, `"classical"`, or `"none"`. Passed to [fpc::ncoord()].
+#' @param numDim Number of dimensions retained in the subspace. See
+#'   [fpc::ncoord()] for details.
+#' @return An object of class `torch_sub_dann`.
 #' @details
 #' `sub_dann()` runs [dann()] in a lower dimensional subspace. At fit time,
 #' [fpc::ncoord()] finds discriminant coordinates: directions ordered by how
 #' well they separate the classes across local neighborhoods. Prediction
 #' projects the training and test data onto the first `numDim` of them and
-#' classifies there exactly as [dann()] does. This helps when many predictors
-#' carry no class information.
+#' classifies there with the same torch DANN kernel used by [dann()]. This can
+#' help when many predictors carry little class information.
 #'
 #' To choose `numDim` before fitting, call [graph_eigenvalues()] with the same
-#' neighborhood_size, weighted and sphere, and keep the directions before the
-#' eigenvalues level off. A fitted model stores the same eigenvalues in
+#' `neighborhood_size`, `weighted`, and `sphere`, and keep the directions before
+#' the eigenvalues level off. A fitted model stores the same eigenvalues in
 #' `model$subspace$ev`.
 #'
 #' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
@@ -156,7 +159,7 @@ sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
 #' @param x A data frame.
-#' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
+#' @param y A numeric, character, or factor outcome vector.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
 #' @examples
@@ -190,7 +193,7 @@ sub_dann.data.frame <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
 #' @param x A matrix.
-#' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
+#' @param y A numeric, character, or factor outcome vector.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
 #' @examples
@@ -223,7 +226,8 @@ sub_dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
-#' @param formula A formula specifying the outcome and predictors. For example, Y ~ X1 + X2.
+#' @param formula A formula specifying the outcome and predictors, such as
+#'   `Y ~ X1 + X2`.
 #' @param data A data frame containing the variables in `formula`.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
@@ -256,7 +260,7 @@ sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor
 
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
-#' @param x A recipe from the recipes package.
+#' @param x A recipe from the `recipes` package.
 #' @param data A data frame containing the variables in the recipe.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
@@ -294,8 +298,9 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #################
 #' @inherit sub_dann title
 #' @inheritParams predict.torch_dann
-#' @param object A fitted model of class torch_sub_dann.
-#' @return A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+#' @param object A fitted model of class `torch_sub_dann`.
+#' @return A tibble of predicted classes or class probabilities that follows
+#'   tidymodels conventions.
 #' @inherit sub_dann details
 #' @examples
 #' \donttest{
@@ -304,7 +309,7 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #'   library(mlbench)
 #'   library(dplyr)
 #'
-#'   dann_set_threads(2) # cran thread limit
+#'   dann_set_threads(2) # CRAN thread limit
 #'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>

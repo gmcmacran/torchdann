@@ -41,30 +41,30 @@ rm(train, xTrain, yTrain, rec_obj)
 ###############################################
 # default values match
 ###############################################
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(dann.data.frame)$k)
   expect_true(formals(dann)$neighborhood_size == formals(dann.data.frame)$neighborhood_size)
   expect_true(formals(dann)$epsilon == formals(dann.data.frame)$epsilon)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(dann.formula)$k)
   expect_true(formals(dann)$epsilon == formals(dann.formula)$epsilon)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(dann.default)$k)
   expect_true(formals(dann)$neighborhood_size == formals(dann.default)$neighborhood_size)
   expect_true(formals(dann)$epsilon == formals(dann.default)$epsilon)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(dann.matrix)$k)
   expect_true(formals(dann)$neighborhood_size == formals(dann.matrix)$neighborhood_size)
   expect_true(formals(dann)$epsilon == formals(dann.matrix)$epsilon)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(dann.recipe)$k)
   expect_true(formals(dann.formula)$neighborhood_size == formals(dann.recipe)$neighborhood_size)
   expect_true(formals(dann)$epsilon == formals(dann.recipe)$epsilon)
@@ -132,7 +132,7 @@ test_that("non-finite predictors error at fit time", {
 
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
-test_that("Differnet number of rows in xTrain and yTrain error.", {
+test_that("Different numbers of rows in xTrain and yTrain error.", {
   expect_error(dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
   expect_error(dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
 })

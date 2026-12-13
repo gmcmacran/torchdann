@@ -2,16 +2,16 @@
 % Please edit documentation in R/device.R
 \name{dann_torch_available}
 \alias{dann_torch_available}
-\title{Is a working torch backend available?}
+\title{Is a Working torch Backend Available?}
 \usage{
 dann_torch_available()
 }
 \value{
-TRUE or FALSE.
+A single logical value.
 }
 \description{
 \code{torch::torch_is_installed()} only checks that the LibTorch files are on
-disk. This also creates a tensor, so it returns FALSE when LibTorch is
+disk. This function also creates a tensor, so it returns \code{FALSE} when LibTorch is
 present but cannot be loaded, for example when the CUDA runtime it was built
 against is missing.
 }

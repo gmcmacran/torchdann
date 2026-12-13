@@ -3,22 +3,22 @@
 \name{dann_set_threads}
 \alias{dann_set_threads}
 \alias{dann_get_threads}
-\title{Control the number of CPU threads torch uses}
+\title{Control the Number of CPU Threads Used by torch}
 \usage{
 dann_set_threads(n = NULL)
 
 dann_get_threads()
 }
 \arguments{
-\item{n}{The number of threads to use. A positive whole number, or NULL to
+\item{n}{Number of threads to use. A positive whole number, or \code{NULL} to
 restore the number torch used before torchdann first changed it.}
 }
 \value{
-\code{dann_set_threads} returns the previous count invisibly.
-\code{dann_get_threads} returns the current count.
+\code{dann_set_threads()} invisibly returns the previous count.
+\code{dann_get_threads()} returns the current count.
 }
 \description{
-Control the number of CPU threads torch uses
+Control the Number of CPU Threads Used by torch
 }
 \details{
 CPU prediction runs on torch's intra-op thread pool. The setting is global

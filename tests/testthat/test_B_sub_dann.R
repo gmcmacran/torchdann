@@ -81,13 +81,13 @@ test_that("Validate structure", {
 ###############################################
 # default values match
 ###############################################
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(dann)$k == formals(sub_dann)$k)
   expect_true(formals(dann)$neighborhood_size == formals(sub_dann)$neighborhood_size)
   expect_true(formals(dann)$epsilon == formals(sub_dann)$epsilon)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(sub_dann)$k == formals(sub_dann.data.frame)$k)
   expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.data.frame)$neighborhood_size)
   expect_true(formals(sub_dann)$epsilon == formals(sub_dann.data.frame)$epsilon)
@@ -96,7 +96,7 @@ test_that("Defalut values match?", {
   expect_true(formals(sub_dann)$numDim == formals(sub_dann.data.frame)$numDim)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(sub_dann)$k == formals(sub_dann.default)$k)
   expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.default)$neighborhood_size)
   expect_true(formals(sub_dann)$epsilon == formals(sub_dann.default)$epsilon)
@@ -105,14 +105,14 @@ test_that("Defalut values match?", {
   expect_true(formals(sub_dann)$numDim == formals(sub_dann.default)$numDim)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(sub_dann)$k == formals(sub_dann.formula)$k)
   expect_true(formals(sub_dann)$epsilon == formals(sub_dann.formula)$epsilon)
   expect_true(formals(sub_dann)$weighted == formals(sub_dann.formula)$weighted)
   expect_true(formals(sub_dann)$sphere == formals(sub_dann.formula)$sphere)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(sub_dann)$k == formals(sub_dann.matrix)$k)
   expect_true(formals(sub_dann)$neighborhood_size == formals(sub_dann.matrix)$neighborhood_size)
   expect_true(formals(sub_dann)$epsilon == formals(sub_dann.matrix)$epsilon)
@@ -121,7 +121,7 @@ test_that("Defalut values match?", {
   expect_true(formals(sub_dann)$numDim == formals(sub_dann.matrix)$numDim)
 })
 
-test_that("Defalut values match?", {
+test_that("Default values match?", {
   expect_true(formals(sub_dann)$k == formals(sub_dann.recipe)$k)
   expect_true(formals(sub_dann.formula)$neighborhood_size == formals(sub_dann.recipe)$neighborhood_size)
   expect_true(formals(sub_dann)$epsilon == formals(sub_dann.recipe)$epsilon)
@@ -176,7 +176,7 @@ test_that("non-finite predictors error at fit time", {
 
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
-test_that("Differnet number of rows in xTrain and yTrain error.", {
+test_that("Different numbers of rows in xTrain and yTrain error.", {
   expect_error(sub_dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
   expect_error(sub_dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
 })
