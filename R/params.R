@@ -70,6 +70,18 @@ check_scalar_whole <- function(x, name, min) {
   invisible(x)
 }
 
+# Fit-time check on the predictors. Without it, Inf and -Inf pass the NA
+# checks: dann() stores a model that fails at predict, and fpc::ncoord()
+# either fails with its own message or, with sphere = "none", returns a
+# subspace built from them.
+#' @keywords internal
+check_finite_predictors <- function(x, name = "The predictors") {
+  if (!all(is.finite(x))) {
+    stop(name, " should not contain NA, NaN, Inf or -Inf values.", call. = FALSE)
+  }
+  invisible(x)
+}
+
 # Strict checks shared by new_dann() and new_sub_dann(). By the time
 # these run, fix_*_params has already clamped user input, so a failure here
 # means an internal bug or a hand-built object.
@@ -84,8 +96,8 @@ validate_dann_fields <- function(X, Y, k, neighborhood_size, epsilon, levels) {
   if (nrow(X) < 1) {
     stop("`X` should have at least one row.", call. = FALSE)
   }
-  if (anyNA(X)) {
-    stop("`X` should not contain NA.", call. = FALSE)
+  if (!all(is.finite(X))) {
+    stop("`X` should contain only finite values.", call. = FALSE)
   }
 
   if (!is.numeric(Y) || !is.vector(Y)) {
