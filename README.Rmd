@@ -35,7 +35,7 @@ install.packages("torchdann")
 torch::install_torch()
 ```
 
-R's torch does not currently AMD G.P.U. or Intel G.P.U. support. torchdann users with this hardware will have to use their C.P.U.s
+R's torch does not currently support AMD G.P.U.s or Intel G.P.U.s. torchdann users with this hardware will have to use their C.P.U.s
 
 ## Package Introduction
 
