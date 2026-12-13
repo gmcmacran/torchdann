@@ -140,20 +140,20 @@ test_that("Default values match?", {
 chars <- matrix("A", nrow = 5, ncol = 2)
 colnames(chars) <- c("X1", "X2")
 test_that("Nonnumeric inputs error", {
-  expect_error(sub_dann(chars, yTrain, 3, 10, 1, device = "cpu"), NULL)
-  expect_error(sub_dann(xTrain, chars, 3, 10, 1, device = "cpu"), NULL)
+  expect_error(sub_dann(chars, yTrain, 3, 10, 1, device = "cpu"), "must be numeric")
+  expect_error(sub_dann(xTrain, chars, 3, 10, 1, device = "cpu"), "numeric")
 })
 rm(chars)
 
 missingValues <- xTrain
 missingValues[1, 1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(sub_dann(missingValues, yTrain, device = "cpu"), NULL)
+  expect_error(sub_dann(missingValues, yTrain, device = "cpu"), "should not contain NA")
 })
 missingValues <- yTrain
 missingValues[1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(sub_dann(xTrain, missingValues, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, missingValues, device = "cpu"), "should not contain missing values")
 })
 rm(missingValues)
 
@@ -177,15 +177,15 @@ test_that("non-finite predictors error at fit time", {
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
 test_that("Different numbers of rows in xTrain and yTrain error.", {
-  expect_error(sub_dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
-  expect_error(sub_dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrainrowMissing, yTrain, device = "cpu"), "one value per row")
+  expect_error(sub_dann(xTrain, yTrainrowMissing, device = "cpu"), "one value per row")
 })
 rm(xTrainrowMissing, yTrainrowMissing)
 
 noDataxTrain <- xTrain[0, ]
 noDatayTrain <- yTrain[0]
 test_that("No rows in inputs error", {
-  expect_error(sub_dann(noDataxTrain, noDatayTrain, xTest, device = "cpu"), NULL)
+  expect_error(sub_dann(noDataxTrain, noDatayTrain, device = "cpu"), "at least one row")
 })
 rm(noDataxTrain, noDatayTrain)
 
@@ -206,29 +206,29 @@ test_that("neighborhood_size checks works", {
 })
 
 test_that("epsilon checks works", {
-  expect_error(sub_dann(xTrain, yTrain, 2, 2, "1", FALSE, "mcd", 2, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, "1", FALSE, "mcd", 2, device = "cpu"), "'epsilon' should be numeric")
   expect_message(sub_dann(xTrain, yTrain, 2, 2, -1, FALSE, "mcd", 2, device = "cpu"), NULL)
 })
 
 test_that("weighted checks works", {
-  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, "TRUE", "mcd", 2, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, "TRUE", "mcd", 2, device = "cpu"), "'weighted'")
 })
 
 test_that("sphere checks works", {
-  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, FALSE, 2, device = "cpu"), NULL)
-  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "foo", 2, device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, FALSE, 2, device = "cpu"), "'sphere'")
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "foo", 2, device = "cpu"), "'sphere'")
 })
 
 test_that("numDim checks works", {
-  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "mcd", "2", device = "cpu"), NULL)
+  expect_error(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "mcd", "2", device = "cpu"), "'numDim' should be numeric")
   expect_message(sub_dann(xTrain, yTrain, 2, 2, 1, FALSE, "mcd", 0, device = "cpu"), NULL)
 })
 
 test_that("... checks works", {
-  expect_error(sub_dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(sub_dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(sub_dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(sub_dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(sub_dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(sub_dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(sub_dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(sub_dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
 })
 
 ###############################################

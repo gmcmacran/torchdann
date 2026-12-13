@@ -101,21 +101,21 @@ rec_obj <- recipe(formula = Y ~ X1 + X2, data = dat)
 chars <- matrix("A", nrow = 5, ncol = 2)
 colnames(chars) <- c("X1", "X2")
 test_that("Nonnumeric inputs error", {
-  expect_error(dann(chars, yTrain, 3, 3, 1, device = "cpu"), NULL)
-  expect_error(dann(xTrain, chars, 3, 3, 1, device = "cpu"), NULL)
+  expect_error(dann(chars, yTrain, 3, 3, 1, device = "cpu"), "must be numeric")
+  expect_error(dann(xTrain, chars, 3, 3, 1, device = "cpu"), "numeric")
 })
 rm(chars)
 
 missingValues <- xTrain
 missingValues[1, 1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(dann(missingValues, yTrain, k = 1, neighborhood_size = 2, device = "cpu"), NULL)
+  expect_error(dann(missingValues, yTrain, k = 1, neighborhood_size = 2, device = "cpu"), "should not contain NA")
 })
 
 missingValues <- yTrain
 missingValues[1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(dann(xTrain, missingValues, device = "cpu"), NULL)
+  expect_error(dann(xTrain, missingValues, device = "cpu"), "should not contain missing values")
 })
 rm(missingValues)
 
@@ -133,16 +133,16 @@ test_that("non-finite predictors error at fit time", {
 xTrainrowMissing <- xTrain[1:(nrow(xTrain) - 1), ]
 yTrainrowMissing <- yTrain[1:(length(yTrain) - 1)]
 test_that("Different numbers of rows in xTrain and yTrain error.", {
-  expect_error(dann(xTrainrowMissing, yTrain, device = "cpu"), NULL)
-  expect_error(dann(xTrain, yTrainrowMissing, device = "cpu"), NULL)
+  expect_error(dann(xTrainrowMissing, yTrain, device = "cpu"), "one value per row")
+  expect_error(dann(xTrain, yTrainrowMissing, device = "cpu"), "one value per row")
 })
 rm(xTrainrowMissing, yTrainrowMissing)
 
 noDataxTrain <- xTrain[0, ]
 noDatayTrain <- yTrain[0]
 test_that("No rows in inputs error", {
-  expect_error(suppressMessages(dann(noDataxTrain, noDatayTrain, device = "cpu")), NULL)
-  expect_error(suppressMessages(dann(xTrain, noDatayTrain, device = "cpu")), NULL)
+  expect_error(suppressMessages(dann(noDataxTrain, noDatayTrain, device = "cpu")), "at least one row")
+  expect_error(suppressMessages(dann(xTrain, noDatayTrain, device = "cpu")), "one value per row")
 })
 rm(noDataxTrain, noDatayTrain)
 
@@ -162,15 +162,15 @@ test_that("neighborhood_size checks works", {
 })
 
 test_that("epsilon checks works", {
-  expect_error(dann(xTrain, yTrain, 2, 2, "1", device = "cpu"), NULL)
+  expect_error(dann(xTrain, yTrain, 2, 2, "1", device = "cpu"), "'epsilon' should be numeric")
   expect_message(dann(xTrain, yTrain, 2, 2, -1, device = "cpu"), NULL)
 })
 
 test_that("... checks works", {
-  expect_error(dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
-  expect_error(dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), NULL)
+  expect_error(dann(x = xTrainDF, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(dann(formula = Y ~ X1 + X2, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(dann(x = xTrain, y = yTrain, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
+  expect_error(dann(x = rec_obj, data = dat, k = 2, neighborhood_size = 2, epsilonn = 1, device = "cpu"), "must be empty")
 })
 
 #######

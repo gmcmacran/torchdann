@@ -154,6 +154,36 @@ test_that("unavailable devices error clearly", {
   expect_error(predict(m, d$x), "CUDA is not available")
 })
 
+test_that("device = 'mps' errors when MPS is unavailable", {
+  skip_if_no_torch()
+  skip_if(mps_available())
+  d <- make_blobs(100, 2, 2)
+  m <- dann(d$x, d$y, device = "mps")
+  expect_error(predict(m, d$x), "MPS is not available")
+})
+
+# Runs only on an Apple GPU that torch can see. MPS has no float64, so the
+# float64 steps run in float32 there: compare like the dann comparison does,
+# by the share of rows whose probabilities agree within 1e-4.
+test_that("MPS matches CPU", {
+  skip_on_cran()
+  skip_if_no_mps()
+  d <- make_blobs(700, 6, 4, seed = 25)
+  test <- d$x[501:700, ]
+  m <- dann(d$x[1:500, ], d$y[1:500], device = "cpu")
+  expect_gte(prob_match_share(predict(m, test, "prob", device = "mps"), predict(m, test, "prob")), 0.999)
+
+  s <- sub_dann(d$x[1:500, ], d$y[1:500], numDim = 3, device = "cpu")
+  expect_gte(prob_match_share(predict(s, test, "prob", device = "mps"), predict(s, test, "prob")), 0.999)
+
+  w <- make_blobs(500, 40, 3, seed = 27)
+  m <- dann(w$x[1:400, ], w$y[1:400], device = "cpu")
+  expect_gte(
+    prob_match_share(predict(m, w$x[401:500, ], "prob", device = "mps"), predict(m, w$x[401:500, ], "prob")),
+    0.999
+  )
+})
+
 test_that("CUDA matches CPU", {
   skip_on_cran()
   skip_if_no_cuda()
