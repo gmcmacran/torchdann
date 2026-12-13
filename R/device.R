@@ -127,6 +127,10 @@ the <- new.env(parent = emptyenv())
 #' CPU prediction runs on torch's intra-op thread pool. The setting is global
 #' to torch: every torch computation in the R session uses it. It has no
 #' effect on GPU prediction.
+#'
+#' On macOS, torch can set the count only before its first parallel
+#' computation in the session. After that it keeps the count it has, and
+#' `dann_set_threads` warns that the request had no effect.
 #' @examples
 #' \donttest{
 #' if (dann_torch_available()) {
@@ -150,6 +154,16 @@ dann_set_threads <- function(n = NULL) {
   }
 
   torch::torch_set_num_threads(as.integer(n))
+  # torch ignores the request on macOS once parallel work has run.
+  current <- torch::torch_get_num_threads()
+  if (current != n) {
+    warning(
+      "torch did not change its thread count: it uses ", current,
+      " threads, not ", n, ". On macOS, torch can set the count only ",
+      "before its first parallel computation in the session.",
+      call. = FALSE
+    )
+  }
   invisible(previous)
 }
 

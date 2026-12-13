@@ -24,6 +24,10 @@ Control the number of CPU threads torch uses
 CPU prediction runs on torch's intra-op thread pool. The setting is global
 to torch: every torch computation in the R session uses it. It has no
 effect on GPU prediction.
+
+On macOS, torch can set the count only before its first parallel
+computation in the session. After that it keeps the count it has, and
+\code{dann_set_threads} warns that the request had no effect.
 }
 \examples{
 \donttest{
