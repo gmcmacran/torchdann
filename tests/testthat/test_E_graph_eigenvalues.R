@@ -43,6 +43,45 @@ test_that("the result is a ggplot of every eigenvalue", {
   expect_equal(graph$data$order, seq_len(ncol(xTrain)))
 })
 
+test_that("the plot is labelled", {
+  graph <- graph_eigenvalues(xTrain, yTrain, 50, FALSE, "classical")
+  expect_identical(graph$labels$x, "Rank Order")
+  expect_identical(graph$labels$y, "Eigenvalues")
+})
+
+###############################################
+# Eigenvalue values
+###############################################
+# sphere = "classical" is deterministic, so these need no seed.
+test_that("eigenvalues are non-negative and in decreasing order", {
+  for (weighted in c(FALSE, TRUE)) {
+    ev <- graph_eigenvalues(xTrain, yTrain, 50, weighted, "classical")$data$eigenValues
+    expect_true(all(ev >= 0), label = paste("weighted =", weighted))
+    expect_false(is.unsorted(rev(ev)), label = paste("weighted =", weighted))
+  }
+})
+
+test_that("the two informative directions stand out", {
+  # Only X1 and X2 relate to Y, so 2 eigenvalues should be large and 5 small.
+  # Observed ratio is about 6.5.
+  for (weighted in c(FALSE, TRUE)) {
+    ev <- graph_eigenvalues(xTrain, yTrain, 50, weighted, "classical")$data$eigenValues
+    expect_gt(min(ev[1:2]) / max(ev[3:7]), 3, label = paste("weighted =", weighted))
+  }
+})
+
+test_that("every interface gives the same eigenvalues", {
+  ev <- function(graph) graph$data$eigenValues
+  expected <- ev(graph_eigenvalues(xTrain, yTrain, 50, FALSE, "classical"))
+  predictors <- train[, c("X1", "X2", "U1", "U2", "U3", "U4", "U5")]
+  expect_equal(ev(graph_eigenvalues(predictors, yTrain, 50, FALSE, "classical")), expected)
+  expect_equal(
+    ev(graph_eigenvalues(Y ~ X1 + X2 + U1 + U2 + U3 + U4 + U5, train, 50, FALSE, "classical")),
+    expected
+  )
+  expect_equal(ev(graph_eigenvalues(rec_obj, train, 50, FALSE, "classical")), expected)
+})
+
 test_that("an unsupported input errors", {
   expect_error(graph_eigenvalues(list(1, 2)), "not defined for a 'list'")
 })

@@ -25,8 +25,8 @@ Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the 
 
 Two groups:
 
-- `test_A` to `test_G`, and `test_I`: correctness. A–E are ported from dann's own tests (`test_E_print.R` is dann's `test_F_print.R`), with `device = "cpu"` added to every fit; F is dann's thread tests adapted to torch; G covers torchdann's kernel internals; I is dann's `test_E_graph_eigenvalues.R` (it comes after H because it was ported later). These must not call dann: they validate torchdann on its own.
-- `test_H_compare_dann.R`: programmatic comparison with dann. It covers function names, exports, S3 methods, argument names, order and defaults, model classes and fields, prediction columns, clamping messages and result agreement. Record an intended difference from dann in its `not_ported`, `renamed` or `torch_args` lists.
+- `test_A` to `test_H`: correctness. A–F mirror dann's own tests, with `device = "cpu"` added to every fit: A–D dann, sub_dann and their predict methods, E graph_eigenvalues, F print. G is dann's thread tests adapted to torch; H covers torchdann's kernel internals. These must not call dann: they validate torchdann on its own.
+- `test_I_compare_dann.R`: programmatic comparison with dann. It covers function names, exports, S3 methods, argument names, order and defaults, model classes and fields, prediction columns, clamping messages and result agreement. Record an intended difference from dann in its `not_ported`, `renamed` or `torch_args` lists.
 - Call dann from tests only through `dann_ref()` (`helper-torch.R`). Test code runs inside torchdann's namespace, and S3 dispatch looks there first, so a plain `dann::dann(Y ~ ., data)` runs torchdann's `dann.formula`.
 
 ## Architecture
