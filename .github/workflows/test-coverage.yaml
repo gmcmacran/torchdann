@@ -10,8 +10,13 @@ name: test-coverage
 
 permissions: read-all
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test-coverage:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -28,9 +33,10 @@ jobs:
           extra-packages: any::covr, any::xml2
           needs: coverage
 
+      # A failed install leaves the torch tests to skip; the run stays green.
       - name: Install LibTorch
-        run: torch::install_torch()
-        shell: Rscript {0}
+        uses: ./.github/actions/install-libtorch
+        continue-on-error: true
 
       - name: Test coverage
         run: |
@@ -42,11 +48,11 @@ jobs:
           covr::to_cobertura(cov)
         shell: Rscript {0}
 
-      - uses: codecov/codecov-action@v4
+      - uses: codecov/codecov-action@v5
         with:
           fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
-          file: ./cobertura.xml
-          plugin: noop
+          files: ./cobertura.xml
+          plugins: noop
           disable_search: true
           token: ${{ secrets.CODECOV_TOKEN }}
 

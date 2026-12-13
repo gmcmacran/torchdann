@@ -13,7 +13,7 @@ License: MIT + file LICENSE
 URL: https://github.com/gmcmacran/torchdann
 BugReports: https://github.com/gmcmacran/torchdann/issues
 Encoding: UTF-8
-Depends: R (>= 4.1.0)
+Depends: R (>= 4.5.0)
 Imports:
     torch (>= 0.17.0),
     hardhat,
