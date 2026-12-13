@@ -1,0 +1,49 @@
+name: Install LibTorch
+description: >
+  Install LibTorch into $TORCH_HOME, cached per OS, architecture and torch
+  version. Call it with `continue-on-error: true`: when the install fails, the
+  torch tests skip and the run stays green. A failed install is never cached.
+
+runs:
+  using: composite
+  steps:
+    # torch refuses a TORCH_HOME that does not exist yet.
+    - name: Set TORCH_HOME
+      shell: bash
+      run: |
+        mkdir -p "${{ runner.temp }}/libtorch"
+        echo "TORCH_HOME=${{ runner.temp }}/libtorch" >> "$GITHUB_ENV"
+
+    - name: Get torch version
+      id: torch-version
+      shell: Rscript {0}
+      run: |
+        cat("version=", as.character(packageVersion("torch")), "\n",
+            file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE, sep = "")
+
+    - name: Restore LibTorch
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ runner.temp }}/libtorch
+        key: libtorch-${{ runner.os }}-${{ runner.arch }}-${{ steps.torch-version.outputs.version }}
+
+    - name: Install LibTorch
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: Rscript {0}
+      run: torch::install_torch()
+
+    # A fresh R process, so a broken install is never cached. (In the session
+    # that installed it, torch_is_installed(recheck = TRUE) errors on a locked
+    # binding.)
+    - name: Check LibTorch loads
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: Rscript {0}
+      run: invisible(torch::torch_tensor(1))
+
+    - name: Save LibTorch
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ runner.temp }}/libtorch
+        key: ${{ steps.cache.outputs.cache-primary-key }}
