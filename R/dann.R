@@ -83,7 +83,7 @@ dann_bridge <- function(processed, k, neighborhood_size, epsilon, device, batch_
 #' @return An S3 class of type torch_dann.
 #' @details
 #' This is a torch implementation of Hastie and Tibshirani's [Discriminant Adaptive Nearest Neighbor Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf). It uses the same method as `dann::dann()`,
-#' with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized. Float32 is used instead of float64. Ties or broken differently.
+#' with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized: most of the work runs in float32, and the steps where float32 is not accurate enough run in float64 (except on Apple GPUs, which have no float64). Ties are broken differently.
 #' @export
 dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                  device = "auto", batch_size = NULL) {
@@ -94,6 +94,7 @@ dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50),
 #' @inheritParams dann
 #' @param x An object for which no `dann()` method exists.
 #' @inherit dann return
+#' @inherit dann details
 #' @export
 dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                          device = "auto", batch_size = NULL, ...) {

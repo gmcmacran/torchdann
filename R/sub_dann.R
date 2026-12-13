@@ -144,6 +144,7 @@ sub_dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 
 #' @inheritParams sub_dann
 #' @param x An object for which no `sub_dann()` method exists.
 #' @inherit sub_dann return
+#' @inherit sub_dann details
 #' @export
 sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                              weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(x) / 2),

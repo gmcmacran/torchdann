@@ -44,3 +44,19 @@ An S3 class of type torch_sub_dann.
 \description{
 Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
 }
+\details{
+\code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
+\code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
+well they separate the classes across local neighborhoods. Prediction
+projects the training and test data onto the first \code{numDim} of them and
+classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
+carry no class information.
+
+To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
+neighborhood_size, weighted and sphere, and keep the directions before the
+eigenvalues level off. A fitted model stores the same eigenvalues in
+\code{model$subspace$ev}.
+
+With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
+\code{\link[=set.seed]{set.seed()}} before fitting for reproducible results.
+}

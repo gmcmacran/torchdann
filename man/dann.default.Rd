@@ -35,3 +35,7 @@ An S3 class of type torch_dann.
 \description{
 Discriminant Adaptive Nearest Neighbor Classification with torch
 }
+\details{
+This is a torch implementation of Hastie and Tibshirani's \href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}. It uses the same method as \code{dann::dann()},
+with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized: most of the work runs in float32, and the steps where float32 is not accurate enough run in float64 (except on Apple GPUs, which have no float64). Ties are broken differently.
+}
