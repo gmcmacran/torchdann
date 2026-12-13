@@ -39,9 +39,10 @@ projects the training and test data onto the first \code{numDim} of them and
 classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
 carry no class information.
 
-To choose \code{numDim}, look at the eigenvalues of the discriminant
-coordinates, stored in \code{model$subspace$ev}, and keep the directions before
-they level off. For example, \code{plot(model$subspace$ev, type = "b")}.
+To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
+neighborhood_size, weighted and sphere, and keep the directions before the
+eigenvalues level off. A fitted model stores the same eigenvalues in
+\code{model$subspace$ev}.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 \code{\link[=set.seed]{set.seed()}} before fitting for reproducible results.

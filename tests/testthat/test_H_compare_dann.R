@@ -17,10 +17,6 @@ is_fun <- function(ns) {
 
 # dann functions torchdann deliberately does not have.
 not_ported <- c(
-  # graph_eigenvalues: plot the eigenvalues in model$subspace$ev instead.
-  "graph_eigenvalues", "graph_eigenvalues_base", "graph_eigenvalues_bridge",
-  "graph_eigenvalues.data.frame", "graph_eigenvalues.default", "graph_eigenvalues.formula",
-  "graph_eigenvalues.matrix", "graph_eigenvalues.recipe",
   # OpenMP has no torch counterpart; see dann_torch_available().
   "dann_has_openmp",
   # dann's C++ prediction loop and its R wrappers, replaced by dann_votes_torch().
@@ -70,12 +66,12 @@ test_that("exports match dann's", {
   torch_exports <- getNamespaceExports("torchdann")
   expect_setequal(
     torch_exports,
-    c(setdiff(dann_exports, c("graph_eigenvalues", "dann_has_openmp")), "dann_torch_available")
+    c(setdiff(dann_exports, "dann_has_openmp"), "dann_torch_available")
   )
 })
 
-test_that("dann and sub_dann have the same S3 methods", {
-  for (generic in c("dann", "sub_dann")) {
+test_that("dann, sub_dann and graph_eigenvalues have the same S3 methods", {
+  for (generic in c("dann", "sub_dann", "graph_eigenvalues")) {
     classes <- c("data.frame", "default", "formula", "matrix", "recipe")
     for (cls in classes) {
       expect_true(is.function(utils::getS3method(generic, cls, envir = dann_ns)), label = paste(generic, cls, "dann"))
@@ -95,6 +91,16 @@ test_that("fitting functions have dann's arguments and defaults", {
       compare_formals(fn, fn)
     }
   }
+})
+
+test_that("graph_eigenvalues has dann's arguments and defaults", {
+  compare_formals("graph_eigenvalues", "graph_eigenvalues")
+  for (cls in c("data.frame", "default", "formula", "matrix", "recipe")) {
+    fn <- paste("graph_eigenvalues", cls, sep = ".")
+    compare_formals(fn, fn)
+  }
+  compare_formals("graph_eigenvalues_base", "graph_eigenvalues_base")
+  compare_formals("graph_eigenvalues_bridge", "graph_eigenvalues_bridge")
 })
 
 test_that("predict and print have dann's arguments and defaults", {
@@ -307,5 +313,23 @@ test_that("sub_dann matches dann::sub_dann", {
     dm <- suppressMessages(dann_ref("sub_dann", tr$x, tr$y, numDim = nd))
     agree <- mean(predict(fm, te$x)$.pred_class == predict(dm, te$x)$.pred_class)
     expect_gte(agree, 0.995, label = paste("numDim", nd))
+  }
+})
+
+test_that("graph_eigenvalues matches dann::graph_eigenvalues", {
+  tr <- noisy_normals(500, 6)
+  for (sphere in c("mcd", "classical")) {
+    for (weighted in c(FALSE, TRUE)) {
+      # sphere = "mcd" samples at random, so draw both graphs from the same seed.
+      set.seed(3)
+      t <- graph_eigenvalues(tr$x, tr$y, weighted = weighted, sphere = sphere)
+      set.seed(3)
+      d <- dann_ref("graph_eigenvalues", tr$x, tr$y, weighted = weighted, sphere = sphere)
+      label <- paste(sphere, weighted)
+      expect_equal(t$data$order, as.integer(d$data$order), label = label)
+      expect_equal(t$data$eigenValues, d$data$eigenValues, label = label)
+      expect_equal(t$labels$x, d$labels$x, label = label)
+      expect_equal(t$labels$y, d$labels$y, label = label)
+    }
   }
 })

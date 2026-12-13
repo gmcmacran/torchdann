@@ -126,9 +126,10 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
 #' classifies there exactly as [dann()] does. This helps when many predictors
 #' carry no class information.
 #'
-#' To choose `numDim`, look at the eigenvalues of the discriminant
-#' coordinates, stored in `model$subspace$ev`, and keep the directions before
-#' they level off. For example, `plot(model$subspace$ev, type = "b")`.
+#' To choose `numDim` before fitting, call [graph_eigenvalues()] with the same
+#' neighborhood_size, weighted and sphere, and keep the directions before the
+#' eigenvalues level off. A fitted model stores the same eigenvalues in
+#' `model$subspace$ev`.
 #'
 #' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
 #' [set.seed()] before fitting for reproducible results.

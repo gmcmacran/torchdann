@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`torchdann` is a torch port of the sibling `dann` package (`../dann`): Discriminant Adaptive Nearest Neighbor classification, Hastie & Tibshirani (1996). It exports `dann`, `sub_dann`, their `predict`/`print` methods, `dann_set_threads`/`dann_get_threads`, and `dann_torch_available`. A later step will register it as engines in `../tidydann`, so argument names and defaults deliberately match `dann::dann`/`dann::sub_dann`.
+`torchdann` is a torch port of the sibling `dann` package (`../dann`): Discriminant Adaptive Nearest Neighbor classification, Hastie & Tibshirani (1996). It exports `dann`, `sub_dann`, their `predict`/`print` methods, `graph_eigenvalues`, `dann_set_threads`/`dann_get_threads`, and `dann_torch_available`. A later step will register it as engines in `../tidydann`, so argument names and defaults deliberately match `dann::dann`/`dann::sub_dann`.
 
 ## Commands
 
@@ -17,7 +17,7 @@ lintr::lint_package()                # install first (R CMD INSTALL .) or object
 Rscript bench/benchmark.R            # dann vs torchdann CPU/CUDA timing + agreement
 ```
 
-CI (`.github/workflows/`, copied from dann): R-CMD-check, test-coverage and test_on_commit install CPU LibTorch with `torch::install_torch()` after the dependencies, so tests and examples run instead of skipping. Runners have no GPU, so the CUDA tests always skip there. Coverage needs the `CODECOV_TOKEN` repo secret.
+CI (`.github/workflows/`, adapted from dann): R-CMD-check, test-coverage and test_on_commit install CPU LibTorch through `.github/actions/install-libtorch`, which caches it per OS, arch and torch version and never caches a failed install. The step is `continue-on-error`: a failed install is expected now and then and counts as green, with the torch tests skipping. Runners have no GPU, so the CUDA tests always skip there. On macOS, torch keeps its thread count once parallel work has run, so the thread tests that change it skip there. Style is check-only (`styler::style_pkg(dry = "fail")`); run `styler::style_pkg()` locally. Test workflows locally with `actionlint` and `act` (both in `~/.local/bin`). Coverage needs the `CODECOV_TOKEN` repo secret.
 
 Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the `cuda12.8` R package from `https://mlverse.r-universe.dev`, which provides `libcudart.so.12`. Without it, LibTorch fails to load.
 
@@ -25,7 +25,7 @@ Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the 
 
 Two groups:
 
-- `test_A` to `test_G`: correctness. A–E are ported from dann's own tests (`test_E_print.R` is dann's `test_F_print.R`), with `device = "cpu"` added to every fit; F is dann's thread tests adapted to torch; G covers torchdann's kernel internals. These must not call dann: they validate torchdann on its own.
+- `test_A` to `test_G`, and `test_I`: correctness. A–E are ported from dann's own tests (`test_E_print.R` is dann's `test_F_print.R`), with `device = "cpu"` added to every fit; F is dann's thread tests adapted to torch; G covers torchdann's kernel internals; I is dann's `test_E_graph_eigenvalues.R` (it comes after H because it was ported later). These must not call dann: they validate torchdann on its own.
 - `test_H_compare_dann.R`: programmatic comparison with dann. It covers function names, exports, S3 methods, argument names, order and defaults, model classes and fields, prediction columns, clamping messages and result agreement. Record an intended difference from dann in its `not_ported`, `renamed` or `torch_args` lists.
 - Call dann from tests only through `dann_ref()` (`helper-torch.R`). Test code runs inside torchdann's namespace, and S3 dispatch looks there first, so a plain `dann::dann(Y ~ ., data)` runs torchdann's `dann.formula`.
 
@@ -36,6 +36,7 @@ Same hardhat stack as dann: generic → methods (data.frame/matrix/formula/recip
 - `R/params.R`: parameter clamping (ported from dann) and shared validation.
 - `R/device.R`: device resolution, `exact_dtype()`, memory budget, automatic batch size, thread control.
 - `R/kernel.R`: `dann_votes_torch()`, the batched torch port of dann's C++ `dann_predict_all_C`. It returns vote counts; `predict_dann_bridge()` in `R/dann.R` turns them into hardhat-spruced class or probability tibbles.
+- `R/graph_eigenvalues.R`: dann's `graph_eigenvalues()` ported as is. It needs no torch (`fpc::ncoord()` with the same arguments as `sub_dann_impl()`, then ggplot2), so it has no `device`/`batch_size` and its examples need no torch guard.
 - `R/sub_dann.R`: subspace from `fpc::ncoord()` at fit time; predict projects onto `units[, 1:numDim]` and calls the kernel directly (dann refits a `dann` model on every predict).
 
 Rules:
