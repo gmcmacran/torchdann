@@ -1,6 +1,3 @@
-# Ported from the dann package's test_E_graph_eigenvalues.R. graph_eigenvalues()
-# runs fpc::ncoord() and ggplot2 only, so these tests need no torch.
-
 ######################
 # Circle data with 2 related variables and 5 unrelated variables
 ######################

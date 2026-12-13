@@ -1,6 +1,3 @@
-# Ported from the dann package's test_A_dann.R. These tests check torchdann's
-# results on their own; nothing here calls dann. Every fit runs on the CPU, and
-# setup.R limits torch to two threads, per CRAN policy.
 skip_if_no_torch()
 
 library(mlbench, warn.conflicts = FALSE)

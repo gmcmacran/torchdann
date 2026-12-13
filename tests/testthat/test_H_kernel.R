@@ -1,5 +1,5 @@
 # torchdann's own kernel tests: batching, memory, numerical paths, devices
-# and serialization. Nothing here calls dann.
+# and serialization.
 ###############################################
 # Kernel invariances and edge cases
 ###############################################
