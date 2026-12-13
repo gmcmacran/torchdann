@@ -90,7 +90,12 @@ bytes_per_element <- function(dtype) {
 #' @keywords internal
 memory_budget <- function(device) {
   default <- if (device$type == "cuda") 4e9 else 1e9
-  getOption("torchdann.memory_budget", default)
+  budget <- getOption("torchdann.memory_budget", default)
+  # Inf would turn the limit off, and 0 or less would predict one row at a time.
+  if (!is.numeric(budget) || length(budget) != 1 || !is.finite(budget) || budget <= 0) {
+    stop("options(torchdann.memory_budget) should be a positive number of bytes.", call. = FALSE)
+  }
+  budget
 }
 
 # Number of test rows to process at once, from the memory left after any

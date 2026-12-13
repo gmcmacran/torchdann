@@ -29,6 +29,24 @@ test_that("memory budget sets the automatic batch size", {
   expect_equal(memory_budget(torch::torch_device("cpu")), 123)
 })
 
+test_that("an invalid memory budget errors", {
+  skip_if_no_torch()
+  old <- options(torchdann.memory_budget = NULL)
+  on.exit(options(old))
+  cpu <- torch::torch_device("cpu")
+  bad <- list("1e9", NA, NaN, Inf, 0, -1, TRUE, c(1e9, 2e9))
+  for (value in bad) {
+    options(torchdann.memory_budget = value)
+    expect_error(memory_budget(cpu), "torchdann.memory_budget", label = deparse(value))
+  }
+
+  d <- make_blobs(200, 3, 2, seed = 22)
+  options(torchdann.memory_budget = NULL)
+  m <- dann(d$x[1:150, ], d$y[1:150], device = "cpu")
+  options(torchdann.memory_budget = "1e9")
+  expect_error(predict(m, d$x[151:200, ]), "torchdann.memory_budget")
+})
+
 test_that("GEMM and difference-tensor distances agree", {
   skip_if_no_torch()
   d <- make_blobs(600, 6, 3, seed = 28)
