@@ -8,9 +8,9 @@ print_fields <- function(x, params) {
   invisible(x)
 }
 
-#' Print a torch_dann Model
+#' Print torch_dann model
 #'
-#' @param x A `torch_dann` model.
+#' @param x A torch_dann model.
 #' @param ... Not used.
 #' @return The model, invisibly. Called for the side effect of printing.
 #' @examples
@@ -36,9 +36,9 @@ print.torch_dann <- function(x, ...) {
   print_fields(x, c("k", "neighborhood_size", "epsilon", "levels", "device", "batch_size"))
 }
 
-#' Print a torch_sub_dann Model
+#' Print torch_sub_dann model
 #'
-#' @param x A `torch_sub_dann` model.
+#' @param x A torch_sub_dann model.
 #' @param ... Not used.
 #' @return The model, invisibly. Called for the side effect of printing.
 #' @examples

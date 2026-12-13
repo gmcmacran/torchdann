@@ -2,7 +2,7 @@
 % Please edit documentation in R/graph_eigenvalues.R
 \name{graph_eigenvalues.formula}
 \alias{graph_eigenvalues.formula}
-\title{Plot Eigenvalues to Choose the sub_dann Subspace Dimension}
+\title{A helper for choosing sub_dann's numDim}
 \usage{
 \method{graph_eigenvalues}{formula}(
   formula,
@@ -14,34 +14,29 @@
 )
 }
 \arguments{
-\item{formula}{A formula specifying the outcome and predictors, such as
-\code{Y ~ X1 + X2}.}
+\item{formula}{A formula specifying the outcome and predictors. For example, Y ~ X1 + X2.}
 
 \item{data}{A data frame containing the variables in \code{formula} or in the recipe.}
 
-\item{neighborhood_size}{Number of nearest neighbors used to estimate the
-between-class and within-class covariance matrices that shape the
-neighborhood.}
+\item{neighborhood_size}{The number of nearest neighbors used to estimate the between and within class covariance matrices that shape the neighborhood.}
 
-\item{weighted}{Whether to weight the between-class covariance matrices.
-\code{FALSE} matches the publication. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
+\item{weighted}{Should the between class covariance matrices be weighted? FALSE matches the publication. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
 
-\item{sphere}{Covariance estimator used to sphere the data. One of \code{"mcd"},
-\code{"mve"}, \code{"classical"}, or \code{"none"}. Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
+\item{sphere}{Type of covariance matrix used to sphere the data. One of "mcd", "mve", "classical", or "none". Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
 
-\item{...}{Additional arguments passed to methods.}
+\item{...}{Additional parameters passed to methods.}
 }
 \value{
-A \code{ggplot2} plot.
+A ggplot2 graph.
 }
 \description{
-Plot Eigenvalues to Choose the sub_dann Subspace Dimension
+A helper for choosing sub_dann's numDim
 }
 \details{
-This function plots the eigenvalues found by \code{\link[fpc:ncoord]{fpc::ncoord()}} in
-decreasing order. Set \code{numDim} in \code{\link[=sub_dann]{sub_dann()}} to the number of meaningfully
-large eigenvalues. Keep \code{neighborhood_size}, \code{weighted}, and \code{sphere}
-consistent between the two calls so they use the same subspace.
+This function plots the eigenvalues found by \code{\link[fpc:ncoord]{fpc::ncoord()}} against their
+rank order. Judge how many eigenvalues are large and set \code{\link[=sub_dann]{sub_dann()}}'s numDim to
+that number. Keep neighborhood_size, weighted, and sphere consistent between this
+function and \code{\link[=sub_dann]{sub_dann()}} so the two look at the same subspace.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 \code{\link[=set.seed]{set.seed()}} before both calls to see the same subspace.

@@ -12,9 +12,10 @@ coverage](https://codecov.io/gh/gmcmacran/torchdann/branch/main/graph/badge.svg)
 status](https://www.r-pkg.org/badges/version/torchdann)](https://cran.r-project.org/package=torchdann)
 <!-- badges: end -->
 
-Discriminant Adaptive Nearest Neighbor Classification by Hastie and
-Tibshirani, implemented in R with [torch](https://torch.mlverse.org/) so
-prediction can run on a GPU or the CPU.
+An implementation of Hastie and Tibshirani’s Discriminant Adaptive
+Nearest Neighbor Classification in R, built on
+[torch](https://torch.mlverse.org/) so prediction can run on a GPU or the
+CPU.
 
 `torchdann` provides the same modeling arguments and defaults as
 [`dann`](https://CRAN.R-project.org/package=dann), plus controls for the
@@ -41,33 +42,32 @@ Macs. Other systems use the CPU.
 
 ## Package Introduction
 
-In k-nearest neighbors, the neighborhood is usually circular.
-Discriminant Adaptive Nearest Neighbor (`dann`) is a variation in which
-the neighborhood shape is data-driven. The neighborhood is elongated
-along class boundaries and shrunk in the orthogonal direction. See
-[Discriminant Adaptive Nearest Neighbor
+In k nearest neighbors, the shape of the neighborhood is usually
+circular. Discriminant Adaptive Nearest Neighbor (dann) is a variation
+of k nearest neighbors where the shape of the neighborhood is
+data-driven. The neighborhood is elongated along class boundaries and shrunk
+in the orthogonal direction. See [Discriminant Adaptive Nearest Neighbor
 Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf)
 by Hastie and Tibshirani.
 
-The package implements two models:
+Models:
 
-- `dann()`
-- `sub_dann()`
+- dann
+- sub_dann
 
-These are the DANN and sub-DANN models described in Section 4.1 of the
-publication.
+This package implements the dann and sub-dann models described in section
+4.1 of the publication.
 
 ## Example 1: `dann()`
 
 Arguments:
 
-- `k`: Number of nearest neighbors used to classify a point, as in
-  standard k-nearest neighbors.
-- `neighborhood_size`: Number of nearest neighbors used to estimate the
-  between-class and within-class covariance matrices that shape the
-  neighborhood.
-- `epsilon`: Softening parameter that keeps the neighborhood from
-  collapsing onto a class boundary. The publication uses `1`.
+- k - The number of nearest neighbors used to classify a point.
+  Identical to k in standard k nearest neighbors.
+- neighborhood_size - The number of nearest neighbors used to estimate a
+  good shape for the neighborhood.
+- epsilon - Softening parameter. Usually has the least effect on
+  performance.
 
 In this example, data is simulated. The overall trend is a circle inside
 a square.
@@ -152,22 +152,27 @@ yhat
 
 ## Example 2: `sub_dann()`
 
-`dann()` can struggle when unrelated predictors are mixed with
-informative ones. `sub_dann()` first projects the data onto a
-lower-dimensional subspace and then applies DANN there. This can improve
-performance when many predictors contain little class information.
+dann struggles when unrelated variables are intermingled with
+informative ones. sub_dann deals with this by projecting the data onto a
+lower-dimensional subspace and then calling dann on that subspace. In
+general, it does better than dann in this situation.
 
 Arguments:
 
-- `k`, `neighborhood_size`, and `epsilon`: The same model parameters used
-  by `dann()`.
-- `weighted`: Whether to weight the between-class covariance matrices.
-  `FALSE` matches the publication.
-- `sphere`: Covariance estimator used to sphere the data.
-- `numDim`: Number of dimensions retained in the projected subspace.
+- k - The number of nearest neighbors used to classify a point.
+  Identical to k in standard k nearest neighbors.
+- neighborhood_size - The number of nearest neighbors used to estimate a
+  good shape for the neighborhood.
+- epsilon - Softening parameter. Usually has the least effect on
+  performance.
+- weighted - Should the individual between-class covariance matrices be
+  weighted? FALSE matches the original publication.
+- sphere - Type of covariance matrix used to sphere the data.
+- numDim - The number of dimensions onto which to project the predictor
+  variables.
 
-In the example below, two predictors are related to the outcome and five
-are not.
+In the example below, 2 variables are related to the outcome and 5 are
+not.
 
 ``` r
 ######################
@@ -203,8 +208,9 @@ test <- test |>
   )
 ```
 
-Choose the subspace dimension from the number of large eigenvalues. Here,
-`graph_eigenvalues()` suggests retaining two dimensions.
+For sub_dann, the dimension of the subspace should be chosen based on
+the number of large eigenvalues. The graph suggests 2 (the correct
+answer).
 
 ``` r
 knitr::opts_chunk$set(echo = TRUE, fig.width = 10, fig.height = 10)
@@ -245,8 +251,7 @@ sub_dann_model <- sub_dann(
 )
 ```
 
-As expected, the `dann()` model fitted on all seven predictors has the
-lower AUC.
+As expected, the dann model fit on all seven variables has the lower AUC.
 
 ``` r
 library(yardstick)
@@ -261,8 +266,7 @@ roc_auc(data = dann_yhat, truth = Y, event_level = "first", .pred_1)
 #> 1 roc_auc binary         0.864
 ```
 
-The `sub_dann()` model fitted in the two-dimensional subspace performs
-better.
+sub_dann, fit on the two dimensional subspace, does better.
 
 ``` r
 sub_dann_yhat <- predict(object = sub_dann_model, new_data = test, type = "prob")

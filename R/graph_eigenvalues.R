@@ -83,13 +83,13 @@ graph_eigenvalues_bridge <- function(processed, neighborhood_size, weighted, sph
 #################
 # User interface
 #################
-#' @title Plot Eigenvalues to Choose the sub_dann Subspace Dimension
+#' @title A helper for choosing sub_dann's numDim
 #' @inheritParams sub_dann
-#' @return A `ggplot2` plot.
-#' @details This function plots the eigenvalues found by [fpc::ncoord()] in
-#' decreasing order. Set `numDim` in [sub_dann()] to the number of meaningfully
-#' large eigenvalues. Keep `neighborhood_size`, `weighted`, and `sphere`
-#' consistent between the two calls so they use the same subspace.
+#' @return A ggplot2 graph.
+#' @details This function plots the eigenvalues found by [fpc::ncoord()] against their
+#' rank order. Judge how many eigenvalues are large and set [sub_dann()]'s numDim to
+#' that number. Keep neighborhood_size, weighted, and sphere consistent between this
+#' function and [sub_dann()] so the two look at the same subspace.
 #'
 #' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
 #' [set.seed()] before both calls to see the same subspace.
@@ -114,7 +114,7 @@ graph_eigenvalues.default <- function(x, neighborhood_size = max(floor(nrow(x) /
 #' @inherit graph_eigenvalues title
 #' @inheritParams graph_eigenvalues
 #' @param x A data frame.
-#' @param y A numeric, character, or factor outcome vector.
+#' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
 #' @inherit graph_eigenvalues return
 #' @inherit graph_eigenvalues details
 #' @examples
@@ -152,7 +152,7 @@ graph_eigenvalues.data.frame <- function(x, y, neighborhood_size = max(floor(nro
 #' @inherit graph_eigenvalues title
 #' @inheritParams graph_eigenvalues
 #' @param x A matrix.
-#' @param y A numeric, character, or factor outcome vector.
+#' @param y A vector of outcomes. Numeric, character, and factor are all accepted.
 #' @inherit graph_eigenvalues return
 #' @inherit graph_eigenvalues details
 #' @examples
@@ -189,8 +189,7 @@ graph_eigenvalues.matrix <- function(x, y, neighborhood_size = max(floor(nrow(x)
 
 #' @inherit graph_eigenvalues title
 #' @inheritParams graph_eigenvalues
-#' @param formula A formula specifying the outcome and predictors, such as
-#'   `Y ~ X1 + X2`.
+#' @param formula A formula specifying the outcome and predictors. For example, Y ~ X1 + X2.
 #' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit graph_eigenvalues return
 #' @inherit graph_eigenvalues details
@@ -226,7 +225,7 @@ graph_eigenvalues.formula <- function(formula, data, neighborhood_size = max(flo
 
 #' @inherit graph_eigenvalues title
 #' @inheritParams graph_eigenvalues
-#' @param x A recipe from the `recipes` package.
+#' @param x A recipe from the recipes package.
 #' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit graph_eigenvalues return
 #' @inherit graph_eigenvalues details
