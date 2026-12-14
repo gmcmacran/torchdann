@@ -18,17 +18,19 @@ suppressPackageStartupMessages(devtools::load_all(quiet = TRUE, export_all = FAL
 
 M <- as.integer(Sys.getenv("TORCHDANN_BENCH_M", "2000"))
 with_cpu <- !identical(tolower(Sys.getenv("TORCHDANN_BENCH_CPU", "true")), "false")
-Ns <- c(1e3, 1e4, 1e5)
-Ps <- c(2, 10, 50)
+Ns <- 5e5
+Ps <- c(2, 5, 10)
 neighborhoods <- c("default", "50")
 
-# Devices to time. Precision is the same on both (see R/kernel.R).
+# Devices to time. Precision is the same on both (see R/kernel.R). CUDA uses a
+# fixed batch size of 256, near the fastest in bench/batch_size.R; the CPU
+# sizes batches from the memory budget (batch_size = NULL).
 runs <- list()
 if (torch::cuda_is_available()) {
-  runs$cuda <- list(device = "cuda")
+  runs$cuda <- list(device = "cuda", batch_size = 256)
 }
 if (with_cpu) {
-  runs$cpu <- list(device = "cpu")
+  runs$cpu <- list(device = "cpu", batch_size = NULL)
 }
 
 make_data <- function(n, p, n_classes = 3) {
@@ -62,7 +64,8 @@ for (nb in neighborhoods) {
         fm <- torchdann::dann(
           tr$x, tr$y,
           k = 5, neighborhood_size = ns,
-          device = runs[[nm]]$device
+          device = runs[[nm]]$device,
+          batch_size = runs[[nm]]$batch_size
         )
         # Warm up on the full set: the first call for each batch shape loads
         # GPU kernels, a one-time cost per session.
