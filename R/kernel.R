@@ -32,7 +32,8 @@
 #     float64: float32 cannot tell eigenvalues below ~3e-4 x max from noise,
 #     while dann keeps everything above 1.5e-8 x max. An all-float32 kernel
 #     changed 26-28% of predicted probabilities on rank-deficient
-#     neighborhoods.
+#     neighborhoods. On MPS, which lacks cholesky_inverse, eigh and float64,
+#     the step 4 factorizations run on the CPU in float64.
 #   - Step 6 is the other costly pass. It runs in float32 and only proposes
 #     k + max(32, k) candidates, which are re-ranked exactly in float64.
 #     Without the re-rank, agreement with dann on rank-deficient
@@ -261,6 +262,16 @@ neighborhood_moments <- function(tX, tH, nb_idx, tXb) {
 # ||W||_F ||W^-1||_F < kappa, so no eigenvalue falls below dann's cutoff.
 #' @keywords internal
 sigma_cholesky <- function(W, B, epsilon, kappa) {
+  # MPS has no cholesky_inverse (and no float64): factor and invert on the CPU
+  # in float64, then hand sigma back to the device in its own dtype.
+  if (W$device$type == "mps") {
+    cpu <- sigma_cholesky(
+      W$cpu()$to(dtype = torch::torch_float64()),
+      B$cpu()$to(dtype = torch::torch_float64()),
+      epsilon, kappa
+    )
+    return(list(sigma = cpu$sigma$to(device = W$device, dtype = W$dtype), ok = cpu$ok))
+  }
   fac <- torch::linalg_cholesky_ex(W)
   factored <- fac$info == 0
   # Failed factors are swapped for the identity before inverting: the CPU
@@ -343,9 +354,14 @@ nearest <- function(dist, n, n_cand, tXs, tXbs, sigma) {
 # cuSOLVER's batched symmetric eigensolver only handles matrices up to 32 x 32.
 # Above that, torch falls back to one solve per matrix and is roughly 10x
 # slower than LAPACK on the CPU (measured on an RTX 5090, P = 50 and 64), so
-# larger problems are moved to the CPU for this step only.
+# larger problems are moved to the CPU for this step only. MPS has no eigh
+# and no float64, so it always solves on the CPU, in float64.
 #' @keywords internal
 batched_eigh <- function(W, dev) {
+  if (dev$type == "mps") {
+    eig <- torch::linalg_eigh(W$cpu()$to(dtype = torch::torch_float64()))
+    return(lapply(eig, function(t) t$to(device = dev, dtype = W$dtype)))
+  }
   if (dev$type == "cuda" && W$size(3) > 32) {
     eig <- torch::linalg_eigh(W$cpu())
     return(list(eig[[1]]$to(device = dev), eig[[2]]$to(device = dev)))
