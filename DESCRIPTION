@@ -19,7 +19,7 @@ Language: en-US
 Depends: R (>= 4.5.0)
 Imports:
     torch (>= 0.17.0),
-    hardhat,
+    hardhat (>= 1.4.2),
     rlang (>= 1.0.0),
     fpc (>= 2.1-11.1),
     ggplot2 (>= 3.1.1),
@@ -28,9 +28,9 @@ Suggests:
     testthat (>= 3.0.0),
     dann (>= 1.3.0),
     mlbench (>= 2.1-1),
-    recipes,
-    tibble,
-    dplyr
+    recipes (>= 1.3.1),
+    tibble (>= 3.3.0),
+    dplyr (>= 1.1.4),
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

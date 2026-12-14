@@ -14,8 +14,8 @@ status](https://www.r-pkg.org/badges/version/torchdann)](https://cran.r-project.
 
 An implementation of Hastie and Tibshirani’s Discriminant Adaptive
 Nearest Neighbor Classification in R, built on
-[torch](https://torch.mlverse.org/) so prediction can run on a GPU or the
-CPU.
+[torch](https://torch.mlverse.org/) so prediction can run on a GPU or
+the CPU.
 
 `torchdann` provides the same modeling arguments and defaults as
 [`dann`](https://CRAN.R-project.org/package=dann), plus controls for the
@@ -26,8 +26,8 @@ package uses R’s native
 [`torch`](https://cran.r-project.org/package=torch), so Python is not
 required.
 
-Fitted models store ordinary R objects rather than torch tensors, so they
-can be serialized with `saveRDS()` and used by parallel workers.
+Fitted models store ordinary R objects rather than torch tensors, so
+they can be serialized with `saveRDS()` and used by parallel workers.
 Predictions are returned as tibbles that follow tidymodels conventions.
 
 ``` r
@@ -37,16 +37,17 @@ install.packages("torchdann")
 torch::install_torch()
 ```
 
-GPU prediction uses CUDA on supported NVIDIA hardware or MPS on supported
-Macs. Other systems use the CPU.
+GPU prediction uses CUDA on supported NVIDIA hardware or MPS on
+supported Macs. Other systems use the CPU.
 
 ## Package Introduction
 
 In k nearest neighbors, the shape of the neighborhood is usually
 circular. Discriminant Adaptive Nearest Neighbor (dann) is a variation
 of k nearest neighbors where the shape of the neighborhood is
-data-driven. The neighborhood is elongated along class boundaries and shrunk
-in the orthogonal direction. See [Discriminant Adaptive Nearest Neighbor
+data-driven. The neighborhood is elongated along class boundaries and
+shrunk in the orthogonal direction. See [Discriminant Adaptive Nearest
+Neighbor
 Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf)
 by Hastie and Tibshirani.
 
@@ -55,8 +56,8 @@ Models:
 - dann
 - sub_dann
 
-This package implements the dann and sub-dann models described in section
-4.1 of the publication.
+This package implements the dann and sub-dann models described in
+section 4.1 of the publication.
 
 ## Example 1: `dann()`
 
@@ -251,7 +252,8 @@ sub_dann_model <- sub_dann(
 )
 ```
 
-As expected, the dann model fit on all seven variables has the lower AUC.
+As expected, the dann model fit on all seven variables has the lower
+AUC.
 
 ``` r
 library(yardstick)

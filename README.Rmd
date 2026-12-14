@@ -208,7 +208,6 @@ dann_model <- dann(
 
 # Choose numDim from the large eigenvalues.
 # Keep weighted, sphere, and neighborhood_size consistent with graph_eigenvalues().
-# sphere = "mcd" is random, so reuse the seed to obtain the same subspace.
 set.seed(1)
 sub_dann_model <- sub_dann(
   formula = Y ~ X1 + X2 + U1 + U2 + U3 + U4 + U5,

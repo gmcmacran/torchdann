@@ -12,7 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 devtools::document()                 # regenerate NAMESPACE and man/
 devtools::test()                     # all tests (torch tests skip without LibTorch)
 devtools::test(filter = "kernel")    # one file
-devtools::check()
+devtools::check()                    # --as-cran: torch tests skip on this machine (see below)
+devtools::check(cran = FALSE)        # runs the torch tests inside the check
 lintr::lint_package()                # install first (R CMD INSTALL .) or object_usage_linter reports false positives
 Rscript bench/benchmark.R            # dann vs torchdann CPU/CUDA timing + agreement
 ```
@@ -20,6 +21,8 @@ Rscript bench/benchmark.R            # dann vs torchdann CPU/CUDA timing + agree
 CI (`.github/workflows/`, adapted from `dann`) runs R CMD check, test coverage, and test-on-commit workflows. They install CPU LibTorch through `.github/actions/install-libtorch`, which caches successful installations by operating system, architecture, and torch version. The installation step uses `continue-on-error`; if it fails, torch-dependent tests skip. CI runners have no GPU, so CUDA tests always skip. On macOS, torch cannot change its thread count after parallel work begins, so tests that change it also skip. Style checks use `styler::style_pkg(dry = "fail")`; run `styler::style_pkg()` locally. Third-party actions are pinned to full commit SHAs with a version comment (`uses: owner/repo@<sha> # vX.Y.Z`); `.github/dependabot.yml` updates them weekly in one grouped PR. Pin any new action the same way. Check workflow changes with `actionlint` from `~/.local/bin`. Coverage requires the `CODECOV_TOKEN` repository secret.
 
 Torch setup on this machine: `torch` 0.17 with the CUDA 12.8 LibTorch, plus the `cuda12.8` R package from `https://mlverse.r-universe.dev`, which provides `libcudart.so.12`. Without it, LibTorch fails to load.
+
+Under `--as-cran` (RStudio's Check button, plain `devtools::check()`), R CMD check runs the tests with a library holding only torchdann's declared dependencies. `cuda12.8` isn't one (it isn't on CRAN, so it must not be added to DESCRIPTION), so torch warns "libcudart.so.12: cannot open shared object file" and every torch test skips. That is expected. Use `devtools::check(cran = FALSE)` or `devtools::test()` to run them. Every test that predicts with a torchdann model needs `skip_if_no_torch()`, or it errors in that setup.
 
 ## Tests
 

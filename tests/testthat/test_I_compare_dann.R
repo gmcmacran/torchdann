@@ -267,6 +267,7 @@ test_that("torchdann is stricter than dann on non-finite predictors", {
 })
 
 test_that("predicting on 0 rows: dann errors, torchdann returns 0 rows", {
+  skip_if_no_torch()
   d <- dann_ref("dann", Y ~ X1 + X2, train)
   t <- dann(Y ~ X1 + X2, train, device = "cpu")
   empty <- train[0, c("X1", "X2")]
@@ -275,6 +276,7 @@ test_that("predicting on 0 rows: dann errors, torchdann returns 0 rows", {
 })
 
 test_that("ties: dann prefers the most common class, torchdann follows row order", {
+  skip_if_no_torch()
   # The test point is equally far from all three training points; with k = 1
   # one of them decides. dann picks class 0 (the most common) in any row
   # order. torchdann takes torch_topk's pick, which follows row order.
