@@ -5,10 +5,8 @@
 graph_eigenvalues_base <- function(xTrain, yTrain,
                                    neighborhood_size = max(floor(nrow(xTrain) / 5), 50),
                                    weighted = FALSE, sphere = "mcd") {
-  # Missing values.
-  if (anyNA(xTrain)) {
-    stop("'xTrain' should not have any NA values.", call. = FALSE)
-  }
+  # Missing and non-finite values.
+  check_finite_predictors(xTrain, "'xTrain'")
   if (anyNA(yTrain)) {
     stop("'yTrain' should not have any NA values.", call. = FALSE)
   }
@@ -88,11 +86,10 @@ graph_eigenvalues_bridge <- function(processed, neighborhood_size, weighted, sph
 #' @title A helper for choosing sub_dann's numDim
 #' @inheritParams sub_dann
 #' @return A ggplot2 graph.
-#' @details This function plots the eigenvalues found by [fpc::ncoord()]
-#' against their rank order. Judge how many eigenvalues are large and set
-#' [sub_dann()]'s numDim to that number. Keep neighborhood_size, weighted, and
-#' sphere consistent between this function and [sub_dann()] so the two look at
-#' the same subspace.
+#' @details This function plots the eigenvalues found by [fpc::ncoord()] against their
+#' rank order. Judge how many eigenvalues are large and set [sub_dann()]'s numDim to
+#' that number. Keep neighborhood_size, weighted, and sphere consistent between this
+#' function and [sub_dann()] so the two look at the same subspace.
 #'
 #' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
 #' [set.seed()] before both calls to see the same subspace.

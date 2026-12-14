@@ -2,7 +2,7 @@
 % Please edit documentation in R/dann.R
 \name{dann.default}
 \alias{dann.default}
-\title{Discriminant Adaptive Nearest Neighbor Classification with torch}
+\title{Discriminant Adaptive Nearest Neighbor Classification}
 \usage{
 \method{dann}{default}(
   x,
@@ -23,15 +23,30 @@
 
 \item{epsilon}{Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.}
 
-\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device.}
+\item{device}{Where prediction runs. \code{"auto"} (the default) selects CUDA,
+then MPS, then the CPU, and is resolved each time the model predicts.
+\code{"cpu"}, \code{"cuda"}, \code{"cuda:<n>"}, and \code{"mps"} request a specific backend.}
 
-\item{batch_size}{Number of test observations processed at once. NULL (the default) picks one from the memory budget in \code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.}
+\item{batch_size}{Number of test observations processed at once. \code{NULL} (the
+default) chooses a size from the memory budget in
+\code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and
+1e9 bytes elsewhere.}
 
 \item{...}{Additional parameters passed to methods.}
 }
 \value{
-An S3 class of type torch_dann.
+An S3 class of type \code{torch_dann}.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor Classification with torch
+Discriminant Adaptive Nearest Neighbor Classification
+}
+\details{
+This is an implementation of Hastie and Tibshirani's
+\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}.
+
+It uses the same modeling arguments and defaults as \code{dann::dann()}, plus
+\code{device} and \code{batch_size}, and processes test observations in batches with
+torch on a CPU or GPU. Most computation uses float32. Numerically sensitive
+steps use float64, except on MPS, which does not support it. Distance ties
+can be resolved differently from \code{dann}.
 }

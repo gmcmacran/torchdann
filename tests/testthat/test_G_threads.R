@@ -1,6 +1,3 @@
-# Ported from the dann package's test_G_threads.R. torchdann sets torch's
-# thread pool, so dann's OpenMP-only tests (dann_has_openmp() and clamping
-# above the available thread count) have no counterpart here.
 skip_if_no_torch()
 
 ###############################################

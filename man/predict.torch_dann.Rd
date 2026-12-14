@@ -2,7 +2,7 @@
 % Please edit documentation in R/dann.R
 \name{predict.torch_dann}
 \alias{predict.torch_dann}
-\title{Discriminant Adaptive Nearest Neighbor Classification with torch}
+\title{Discriminant Adaptive Nearest Neighbor Classification}
 \usage{
 \method{predict}{torch_dann}(
   object,
@@ -14,7 +14,7 @@
 )
 }
 \arguments{
-\item{object}{A fitted model of class torch_dann.}
+\item{object}{A fitted model of class \code{torch_dann}.}
 
 \item{new_data}{A data frame or matrix of predictors to score.}
 
@@ -23,17 +23,23 @@
 \item{...}{Not used.}
 
 \item{device, batch_size}{Override the values stored on the model for this
-call only. NULL (the default) uses the stored values.}
+call only. \code{NULL} (the default) uses the stored values.}
 }
 \value{
-A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+A data frame of predicted classes or class probabilities. Adheres to tidymodels standards.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor Classification with torch
+Discriminant Adaptive Nearest Neighbor Classification
 }
 \details{
-This is a torch implementation of Hastie and Tibshirani's \href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}. It uses the same method as \code{dann::dann()},
-with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized. Float32 is used instead of float64. Ties or broken differently.
+This is an implementation of Hastie and Tibshirani's
+\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}.
+
+It uses the same modeling arguments and defaults as \code{dann::dann()}, plus
+\code{device} and \code{batch_size}, and processes test observations in batches with
+torch on a CPU or GPU. Most computation uses float32. Numerically sensitive
+steps use float64, except on MPS, which does not support it. Distance ties
+can be resolved differently from \code{dann}.
 }
 \examples{
 \donttest{
@@ -42,7 +48,7 @@ if (dann_torch_available()) {
   library(mlbench)
   library(dplyr)
 
-  dann_set_threads(2) # cran thread limit
+  dann_set_threads(2) # CRAN thread limit
 
   set.seed(1)
   train <- mlbench.circle(300, 2) |>

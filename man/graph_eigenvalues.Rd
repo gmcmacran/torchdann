@@ -30,11 +30,10 @@ A ggplot2 graph.
 A helper for choosing sub_dann's numDim
 }
 \details{
-This function plots the eigenvalues found by \code{\link[fpc:ncoord]{fpc::ncoord()}}
-against their rank order. Judge how many eigenvalues are large and set
-\code{\link[=sub_dann]{sub_dann()}}'s numDim to that number. Keep neighborhood_size, weighted, and
-sphere consistent between this function and \code{\link[=sub_dann]{sub_dann()}} so the two look at
-the same subspace.
+This function plots the eigenvalues found by \code{\link[fpc:ncoord]{fpc::ncoord()}} against their
+rank order. Judge how many eigenvalues are large and set \code{\link[=sub_dann]{sub_dann()}}'s numDim to
+that number. Keep neighborhood_size, weighted, and sphere consistent between this
+function and \code{\link[=sub_dann]{sub_dann()}} so the two look at the same subspace.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 \code{\link[=set.seed]{set.seed()}} before both calls to see the same subspace.

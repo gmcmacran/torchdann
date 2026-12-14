@@ -1,17 +1,17 @@
-# Benchmark: dann (C++/OpenMP) vs torchdann on CUDA and the CPU.
+# Benchmark: dann (C++/OpenMP) versus torchdann on CUDA and the CPU.
 #
 # Run from the package root:
 #   Rscript bench/benchmark.R
 #
-# Each cell times predict() for M test points after one warm-up call (median
-# of three runs for torchdann, one run for dann) and reports seconds, the
+# Each cell times predict() for M test points after one warm-up call (the median
+# of three runs for torchdann and one run for dann) and reports seconds, the
 # speedup over dann, and the share of rows whose class probabilities are
 # within 1e-4 of dann's. Two neighborhood sizes are covered: dann's default,
 # max(N / 5, 50), which is the common case, and a fixed 50.
 #
 # Environment variables:
 #   TORCHDANN_BENCH_M    test points per cell (default 2000)
-#   TORCHDANN_BENCH_CPU  "false" skips the CPU column, which is slow at large N
+#   TORCHDANN_BENCH_CPU  "false" skips the CPU column, which is slow for large N
 
 # Both packages export dann(), so every call below is namespace-qualified.
 suppressPackageStartupMessages(devtools::load_all(quiet = TRUE, export_all = FALSE))

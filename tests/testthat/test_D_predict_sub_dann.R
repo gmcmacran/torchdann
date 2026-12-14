@@ -1,6 +1,3 @@
-# Ported from the dann package's test_D_predict_sub_dann.R. These tests check torchdann's
-# results on their own; nothing here calls dann. Every fit runs on the CPU, and
-# setup.R limits torch to two threads, per CRAN policy.
 skip_if_no_torch()
 
 library(mlbench, warn.conflicts = FALSE)
@@ -291,21 +288,26 @@ test_that("No errors?", {
 chars <- matrix("A", nrow = 5, ncol = 2)
 colnames(chars) <- c("X1", "X2")
 test_that("Nonnumeric inputs error", {
-  expect_error(predict(model, chars, "class"), NULL)
-  expect_error(predict(model, chars, "prob"), NULL)
+  expect_error(predict(model, chars, "class"), "Can't convert")
+  expect_error(predict(model, chars, "prob"), "Can't convert")
 })
 rm(chars)
 
 missingValues <- xTrain
 missingValues[1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(predict(model, missingValues, "class"), NULL)
+  expect_error(predict(model, missingValues, "class"), "missing values")
 })
 rm(missingValues)
 
 noDataxTrain <- xTrain[0, ]
-test_that("No rows in inputs error", {
-  expect_error(predict(model, missingValues, "class"), NULL)
+test_that("No rows in new_data return no predictions", {
+  for (type in c("class", "prob")) {
+    empty <- predict(model, noDataxTrain, type)
+    full <- predict(model, xTest, type)
+    expect_equal(nrow(empty), 0, label = type)
+    expect_identical(lapply(empty, class), lapply(full, class), label = type)
+  }
 })
 rm(noDataxTrain)
 
@@ -313,8 +315,8 @@ rm(noDataxTrain)
 # non data checks
 #######
 test_that("probability checks works", {
-  expect_error(predict(model, xTest, "foo"), NULL)
-  expect_error(predict(model, xTest, c("class", "prob")), NULL)
+  expect_error(predict(model, xTest, "foo"), "must be one of")
+  expect_error(predict(model, xTest, c("class", "prob")), "length one")
 })
 
 ###############################################

@@ -7,6 +7,11 @@ skip_if_no_cuda <- function() {
   testthat::skip_if_not(torch::cuda_is_available(), "CUDA is not available")
 }
 
+skip_if_no_mps <- function() {
+  skip_if_no_torch()
+  testthat::skip_if_not(mps_available(), "MPS is not available")
+}
+
 # Continuous data with no exact distance ties.
 make_blobs <- function(n, p, n_classes = 3, seed = 1) {
   set.seed(seed)

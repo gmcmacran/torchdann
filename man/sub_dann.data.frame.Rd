@@ -2,7 +2,7 @@
 % Please edit documentation in R/sub_dann.R
 \name{sub_dann.data.frame}
 \alias{sub_dann.data.frame}
-\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch}
+\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction}
 \usage{
 \method{sub_dann}{data.frame}(
   x,
@@ -33,32 +33,36 @@
 
 \item{sphere}{Type of covariance matrix used to sphere the data. One of "mcd", "mve", "classical", or "none". Passed to \code{\link[fpc:ncoord]{fpc::ncoord()}}.}
 
-\item{numDim}{Dimension of subspace used by dann. See \code{\link[fpc:ncoord]{fpc::ncoord()}} for details.}
+\item{numDim}{Number of dimensions in the subspace dann is fit on. \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} helps choose a value.}
 
-\item{device}{Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:\if{html}{\out{<n>}}" and "mps" force a device.}
+\item{device}{Where prediction runs. \code{"auto"} (the default) selects CUDA,
+then MPS, then the CPU, and is resolved each time the model predicts.
+\code{"cpu"}, \code{"cuda"}, \code{"cuda:<n>"}, and \code{"mps"} request a specific backend.}
 
-\item{batch_size}{Number of test observations processed at once. NULL (the default) picks one from the memory budget in \code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.}
+\item{batch_size}{Number of test observations processed at once. \code{NULL} (the
+default) chooses a size from the memory budget in
+\code{options(torchdann.memory_budget)}, which defaults to 4e9 bytes on CUDA and
+1e9 bytes elsewhere.}
 
 \item{...}{Additional parameters passed to methods.}
 }
 \value{
-An S3 class of type torch_sub_dann.
+An S3 class of type \code{torch_sub_dann}.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+Discriminant Adaptive Nearest Neighbor With Subspace Reduction
 }
 \details{
-\code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
-\code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
-well they separate the classes across local neighborhoods. Prediction
-projects the training and test data onto the first \code{numDim} of them and
-classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
-carry no class information.
+An implementation of Hastie and Tibshirani's sub-dann in section 4.1 of
+\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}.
 
-To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
-neighborhood_size, weighted and sphere, and keep the directions before the
-eigenvalues level off. A fitted model stores the same eigenvalues in
-\code{model$subspace$ev}.
+dann's performance suffers when unrelated variables are included in the model. sub_dann first
+projects the predictors onto a lower dimensional subspace found by \code{\link[fpc:ncoord]{fpc::ncoord()}} and then fits
+dann on that subspace. Simulations show sub_dann generally performs better in this scenario.
+
+This implementation finds the subspace at fit time and calls the torch DANN
+kernel directly at prediction time. A fitted model stores the eigenvalues
+used to choose \code{numDim} in \code{model$subspace$ev}.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 \code{\link[=set.seed]{set.seed()}} before fitting for reproducible results.

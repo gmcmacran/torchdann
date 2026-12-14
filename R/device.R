@@ -2,13 +2,13 @@
 # Device, precision and batch size resolution
 #################
 
-#' Is a working torch backend available?
+#' Is a Working torch Backend Available?
 #'
 #' `torch::torch_is_installed()` only checks that the LibTorch files are on
-#' disk. This also creates a tensor, so it returns FALSE when LibTorch is
+#' disk. This function also creates a tensor, so it returns `FALSE` when LibTorch is
 #' present but cannot be loaded, for example when the CUDA runtime it was built
 #' against is missing.
-#' @return TRUE or FALSE.
+#' @return A single logical value.
 #' @examples
 #' dann_torch_available()
 #' @export
@@ -90,7 +90,12 @@ bytes_per_element <- function(dtype) {
 #' @keywords internal
 memory_budget <- function(device) {
   default <- if (device$type == "cuda") 4e9 else 1e9
-  getOption("torchdann.memory_budget", default)
+  budget <- getOption("torchdann.memory_budget", default)
+  # Inf would turn the limit off, and 0 or less would predict one row at a time.
+  if (!is.numeric(budget) || length(budget) != 1 || !is.finite(budget) || budget <= 0) {
+    stop("options(torchdann.memory_budget) should be a positive number of bytes.", call. = FALSE)
+  }
+  budget
 }
 
 # Number of test rows to process at once, from the memory left after any
@@ -118,11 +123,11 @@ auto_batch_size <- function(M, N, P, neighborhood_size, n_classes,
 #################
 the <- new.env(parent = emptyenv())
 
-#' @title Control the number of CPU threads torch uses
-#' @param n The number of threads to use. A positive whole number, or NULL to
+#' @title Control the Number of CPU Threads Used by torch
+#' @param n Number of threads to use. A positive whole number, or `NULL` to
 #'   restore the number torch used before torchdann first changed it.
-#' @return `dann_set_threads` returns the previous count invisibly.
-#'   `dann_get_threads` returns the current count.
+#' @return `dann_set_threads()` invisibly returns the previous count.
+#'   `dann_get_threads()` returns the current count.
 #' @details
 #' CPU prediction runs on torch's intra-op thread pool. The setting is global
 #' to torch: every torch computation in the R session uses it. It has no

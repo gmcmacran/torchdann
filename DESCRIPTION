@@ -4,19 +4,22 @@ Title: Discriminant Adaptive Nearest Neighbor Classification with 'torch'
 Version: 0.1.0
 Authors@R:
     person("Greg", "McMahan", , "gmcmacran@gmail.com", role = c("aut", "cre"))
-Description: Discriminant Adaptive Nearest Neighbor Classification and its
-    subspace variant from Hastie and Tibshirani (1996)
-    <https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf>, implemented in
-    'torch'. Prediction is batched over test observations and runs on the CPU
-    or a GPU.
+Description: Discriminant Adaptive Nearest Neighbor Classification is a
+    variation of k nearest neighbors where the shape of the neighborhood is
+    data driven. The neighborhood is elongated along class boundaries and
+    shrunk in the orthogonal direction. This package implements dann and
+    sub_dann from Hastie (1996)
+    <https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf> using 'torch'.
+    Prediction is batched over test observations and can run on a CPU or GPU.
 License: MIT + file LICENSE
 URL: https://github.com/gmcmacran/torchdann
 BugReports: https://github.com/gmcmacran/torchdann/issues
 Encoding: UTF-8
+Language: en-US
 Depends: R (>= 4.5.0)
 Imports:
     torch (>= 0.17.0),
-    hardhat,
+    hardhat (>= 1.4.2),
     rlang (>= 1.0.0),
     fpc (>= 2.1-11.1),
     ggplot2 (>= 3.1.1),
@@ -25,9 +28,9 @@ Suggests:
     testthat (>= 3.0.0),
     dann (>= 1.3.0),
     mlbench (>= 2.1-1),
-    recipes,
-    tibble,
-    dplyr
+    recipes (>= 1.3.1),
+    tibble (>= 3.3.0),
+    dplyr (>= 1.1.4),
 RoxygenNote: 7.3.3
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)

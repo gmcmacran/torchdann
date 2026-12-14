@@ -2,7 +2,7 @@
 % Please edit documentation in R/sub_dann.R
 \name{predict.torch_sub_dann}
 \alias{predict.torch_sub_dann}
-\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch}
+\title{Discriminant Adaptive Nearest Neighbor With Subspace Reduction}
 \usage{
 \method{predict}{torch_sub_dann}(
   object,
@@ -14,7 +14,7 @@
 )
 }
 \arguments{
-\item{object}{A fitted model of class torch_sub_dann.}
+\item{object}{A fitted model of class \code{torch_sub_dann}.}
 
 \item{new_data}{A data frame or matrix of predictors to score.}
 
@@ -23,26 +23,25 @@
 \item{...}{Not used.}
 
 \item{device, batch_size}{Override the values stored on the model for this
-call only. NULL (the default) uses the stored values.}
+call only. \code{NULL} (the default) uses the stored values.}
 }
 \value{
-A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+A data frame of predicted classes or class probabilities. Adheres to tidymodels standards.
 }
 \description{
-Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+Discriminant Adaptive Nearest Neighbor With Subspace Reduction
 }
 \details{
-\code{sub_dann()} runs \code{\link[=dann]{dann()}} in a lower dimensional subspace. At fit time,
-\code{\link[fpc:ncoord]{fpc::ncoord()}} finds discriminant coordinates: directions ordered by how
-well they separate the classes across local neighborhoods. Prediction
-projects the training and test data onto the first \code{numDim} of them and
-classifies there exactly as \code{\link[=dann]{dann()}} does. This helps when many predictors
-carry no class information.
+An implementation of Hastie and Tibshirani's sub-dann in section 4.1 of
+\href{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}{Discriminant Adaptive Nearest Neighbor Classification}.
 
-To choose \code{numDim} before fitting, call \code{\link[=graph_eigenvalues]{graph_eigenvalues()}} with the same
-neighborhood_size, weighted and sphere, and keep the directions before the
-eigenvalues level off. A fitted model stores the same eigenvalues in
-\code{model$subspace$ev}.
+dann's performance suffers when unrelated variables are included in the model. sub_dann first
+projects the predictors onto a lower dimensional subspace found by \code{\link[fpc:ncoord]{fpc::ncoord()}} and then fits
+dann on that subspace. Simulations show sub_dann generally performs better in this scenario.
+
+This implementation finds the subspace at fit time and calls the torch DANN
+kernel directly at prediction time. A fitted model stores the eigenvalues
+used to choose \code{numDim} in \code{model$subspace$ev}.
 
 With \code{sphere = "mcd"} or \code{"mve"} the sphering is random, so call
 \code{\link[=set.seed]{set.seed()}} before fitting for reproducible results.
@@ -54,7 +53,7 @@ if (dann_torch_available()) {
   library(mlbench)
   library(dplyr)
 
-  dann_set_threads(2) # cran thread limit
+  dann_set_threads(2) # CRAN thread limit
 
   set.seed(1)
   train <- mlbench.circle(300, 2) |>

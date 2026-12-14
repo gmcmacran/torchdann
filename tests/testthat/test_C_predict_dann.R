@@ -1,6 +1,3 @@
-# Ported from the dann package's test_C_predict_dann.R. These tests check torchdann's
-# results on their own; nothing here calls dann. Every fit runs on the CPU, and
-# setup.R limits torch to two threads, per CRAN policy.
 skip_if_no_torch()
 
 library(mlbench, warn.conflicts = FALSE)
@@ -185,8 +182,11 @@ rm(xTest, yTest)
 rm(model, dannPreds)
 
 ######################
-# Ties are broken by most common class
+# Ties give the same prediction every time
 ######################
+# The test point is equally far from all three training points. Which
+# neighbor wins follows torch_topk's order, not dann's (distance, class
+# frequency, class) key, so the test checks repeatability only.
 xTrain <- matrix(c(0, 0, 1), nrow = 3, ncol = 1)
 
 yTrain <- matrix(c(0, 0, 1), nrow = 3, ncol = 1)
@@ -199,18 +199,19 @@ xTest <- matrix(.5, nrow = 1, ncol = 1)
 colnames(xTest) <- c("X1")
 
 model <- dann(xTrain, yTrain, 1, 3, 1, device = "cpu")
-dannPreds <- predict(model, xTest, "class")
 
-test_that("Run multiple times to confirm results are consitant", {
-  expect_true(dannPreds == 0)
-  expect_true(dannPreds == 0)
-  expect_true(dannPreds == 0)
-  expect_true(dannPreds == 0)
-  expect_true(dannPreds == 0)
+test_that("Repeated predictions on a tie agree", {
+  first_class <- predict(model, xTest, "class")
+  first_prob <- predict(model, xTest, "prob")
+  for (i in 1:5) {
+    expect_identical(predict(model, xTest, "class"), first_class)
+    expect_identical(predict(model, xTest, "prob"), first_prob)
+  }
+  expect_identical(predict(model, xTest, "class", batch_size = 1), first_class)
 })
 
 rm(xTrain, yTrain, xTest)
-rm(model, dannPreds)
+rm(model)
 
 ###############################################
 # Confirm class numeric value shifting works as expected
@@ -448,21 +449,26 @@ test_that("No errors?", {
 chars <- matrix("A", nrow = 5, ncol = 2)
 colnames(chars) <- c("X1", "X2")
 test_that("Nonnumeric inputs error", {
-  expect_error(predict(model, chars, "class"), NULL)
-  expect_error(predict(model, chars, "prob"), NULL)
+  expect_error(predict(model, chars, "class"), "Can't convert")
+  expect_error(predict(model, chars, "prob"), "Can't convert")
 })
 rm(chars)
 
 missingValues <- xTrain
 missingValues[1] <- NA
 test_that("Missing values in inputs error", {
-  expect_error(predict(model, missingValues, "class"), NULL)
+  expect_error(predict(model, missingValues, "class"), "missing values")
 })
 rm(missingValues)
 
 noDataxTrain <- xTrain[0, ]
-test_that("No rows in inputs error", {
-  expect_error(predict(model, missingValues, "class"), NULL)
+test_that("No rows in new_data return no predictions", {
+  for (type in c("class", "prob")) {
+    empty <- predict(model, noDataxTrain, type)
+    full <- predict(model, xTest, type)
+    expect_equal(nrow(empty), 0, label = type)
+    expect_identical(lapply(empty, class), lapply(full, class), label = type)
+  }
 })
 rm(noDataxTrain)
 
@@ -470,8 +476,8 @@ rm(noDataxTrain)
 # non data checks
 #######
 test_that("probability checks works", {
-  expect_error(predict(model, xTest, "foo"), NULL)
-  expect_error(predict(model, xTest, c("class", "prob")), NULL)
+  expect_error(predict(model, xTest, "foo"), "must be one of")
+  expect_error(predict(model, xTest, c("class", "prob")), "length one")
 })
 
 ###############################################

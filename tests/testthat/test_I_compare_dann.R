@@ -230,6 +230,69 @@ test_that("both packages reject the same bad input", {
   }
 })
 
+test_that("both packages reject the same bad data", {
+  x <- as.matrix(train[, c("X1", "X2")])
+  y <- as.numeric(train$Y)
+  na_x <- x
+  na_x[1, 1] <- NA
+  na_y <- y
+  na_y[1] <- NA
+  chars <- matrix("A", nrow(x), 2, dimnames = list(NULL, c("X1", "X2")))
+  bad <- list(
+    "non-numeric predictors" = list(chars, y),
+    "NA predictor" = list(na_x, y),
+    "NA outcome" = list(x, na_y),
+    "short predictors" = list(x[-1, ], y),
+    "short outcome" = list(x, y[-1]),
+    "no rows" = list(x[0, ], y[0])
+  )
+  for (label in names(bad)) {
+    for (fun in c("dann", "sub_dann")) {
+      args <- bad[[label]]
+      expect_error(suppressMessages(do.call(dann_ref, c(list(fun), args))), label = paste("dann", fun, label))
+      expect_error(
+        suppressMessages(do.call(fun, c(args, device = "cpu"))),
+        label = paste("torchdann", fun, label)
+      )
+    }
+  }
+})
+
+test_that("torchdann is stricter than dann on non-finite predictors", {
+  x <- as.matrix(train[, c("X1", "X2")])
+  x[1, 1] <- Inf
+  y <- as.numeric(train$Y)
+  expect_no_error(dann_ref("dann", x, y))
+  expect_error(dann(x, y, device = "cpu"), "Inf")
+})
+
+test_that("predicting on 0 rows: dann errors, torchdann returns 0 rows", {
+  skip_if_no_torch()
+  d <- dann_ref("dann", Y ~ X1 + X2, train)
+  t <- dann(Y ~ X1 + X2, train, device = "cpu")
+  empty <- train[0, c("X1", "X2")]
+  expect_error(predict(d, as.matrix(empty)))
+  expect_equal(nrow(predict(t, as.matrix(empty))), 0)
+})
+
+test_that("ties: dann prefers the most common class, torchdann follows row order", {
+  skip_if_no_torch()
+  # The test point is equally far from all three training points; with k = 1
+  # one of them decides. dann picks class 0 (the most common) in any row
+  # order. torchdann takes torch_topk's pick, which follows row order.
+  xTest <- matrix(0.5, 1, 1, dimnames = list(NULL, "X1"))
+  for (rows in list(c(1, 2, 3), c(3, 1, 2))) {
+    xTrain <- matrix(c(0, 0, 1)[rows], 3, 1, dimnames = list(NULL, "X1"))
+    yTrain <- c(0, 0, 1)[rows]
+    d <- dann_ref("dann", xTrain, yTrain, 1, 3, 1)
+    expect_equal(as.character(predict(d, xTest)$.pred_class), "0")
+  }
+  t1 <- dann(matrix(c(0, 0, 1), 3, 1, dimnames = list(NULL, "X1")), c(0, 0, 1), 1, 3, 1, device = "cpu")
+  t2 <- dann(matrix(c(1, 0, 0), 3, 1, dimnames = list(NULL, "X1")), c(1, 0, 0), 1, 3, 1, device = "cpu")
+  expect_equal(as.character(predict(t1, xTest)$.pred_class), "0")
+  expect_equal(as.character(predict(t2, xTest)$.pred_class), "1")
+})
+
 ###############################################
 # Results
 ###############################################
@@ -311,8 +374,12 @@ test_that("sub_dann matches dann::sub_dann", {
     fm <- sub_dann(tr$x, tr$y, numDim = nd, device = "cpu")
     set.seed(100 + nd)
     dm <- suppressMessages(dann_ref("sub_dann", tr$x, tr$y, numDim = nd))
+    label <- paste("numDim", nd)
+    # Both packages compute the subspace with fpc::ncoord(), so it is identical.
+    expect_equal(fm$subspace, dm$subspace, label = label)
     agree <- mean(predict(fm, te$x)$.pred_class == predict(dm, te$x)$.pred_class)
-    expect_gte(agree, 0.995, label = paste("numDim", nd))
+    expect_gte(agree, 0.999, label = label)
+    expect_gte(prob_match_share(predict(fm, te$x, "prob"), predict(dm, te$x, "prob")), 0.999, label = label)
   }
 })
 

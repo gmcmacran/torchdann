@@ -70,6 +70,38 @@ check_scalar_whole <- function(x, name, min) {
   invisible(x)
 }
 
+# Fit-time checks on the molded data, run before as.matrix() (which turns a
+# 0-row tibble into a logical matrix) and before fpc::ncoord() (which fails
+# with "missing value where TRUE/FALSE needed" on an NA or short outcome).
+#' @keywords internal
+check_fit_data <- function(processed) {
+  n <- nrow(processed$predictors)
+  if (n < 1) {
+    stop("The training data should have at least one row.", call. = FALSE)
+  }
+  hardhat::validate_predictors_are_numeric(processed$predictors)
+  outcomes <- processed$outcomes
+  if (NROW(outcomes) != n) {
+    stop("The outcome should have one value per row of the predictors.", call. = FALSE)
+  }
+  if (anyNA(outcomes)) {
+    stop("The outcome should not contain missing values.", call. = FALSE)
+  }
+  invisible(processed)
+}
+
+# Fit-time check on the predictors. Without it, Inf and -Inf pass the NA
+# checks: dann() stores a model that fails at predict, and fpc::ncoord()
+# either fails with its own message or, with sphere = "none", returns a
+# subspace built from them.
+#' @keywords internal
+check_finite_predictors <- function(x, name = "The predictors") {
+  if (!all(is.finite(x))) {
+    stop(name, " should not contain NA, NaN, Inf or -Inf values.", call. = FALSE)
+  }
+  invisible(x)
+}
+
 # Strict checks shared by new_dann() and new_sub_dann(). By the time
 # these run, fix_*_params has already clamped user input, so a failure here
 # means an internal bug or a hand-built object.
@@ -84,8 +116,8 @@ validate_dann_fields <- function(X, Y, k, neighborhood_size, epsilon, levels) {
   if (nrow(X) < 1) {
     stop("`X` should have at least one row.", call. = FALSE)
   }
-  if (anyNA(X)) {
-    stop("`X` should not contain NA.", call. = FALSE)
+  if (!all(is.finite(X))) {
+    stop("`X` should contain only finite values.", call. = FALSE)
   }
 
   if (!is.numeric(Y) || !is.vector(Y)) {

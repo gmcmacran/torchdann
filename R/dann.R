@@ -44,9 +44,11 @@ dann_impl <- function(predictors, outcomes, k, neighborhood_size, epsilon, level
 #' @keywords internal
 dann_bridge <- function(processed, k, neighborhood_size, epsilon, device, batch_size) {
   validate_torch_fields(device, batch_size)
+  check_fit_data(processed)
 
   predictors <- as.matrix(processed$predictors)
   hardhat::validate_predictors_are_numeric(predictors)
+  check_finite_predictors(predictors)
 
   outcomes <- processed$outcomes[[1]]
   hardhat::validate_outcomes_are_univariate(outcomes)
@@ -72,18 +74,30 @@ dann_bridge <- function(processed, k, neighborhood_size, epsilon, device, batch_
 #################
 # User interface
 #################
-#' @title Discriminant Adaptive Nearest Neighbor Classification with torch
+#' @title Discriminant Adaptive Nearest Neighbor Classification
 #' @param x A matrix, data frame, formula, or recipe.
 #' @param ... Additional parameters passed to methods.
 #' @param k The number of nearest neighbors used to classify a point. Identical to k in standard k nearest neighbors.
 #' @param neighborhood_size The number of nearest neighbors used to estimate the between and within class covariance matrices that shape the neighborhood.
 #' @param epsilon Softening parameter. Scales the identity matrix added to the between class covariance, which keeps the neighborhood from collapsing onto the class boundary. 1 matches the publication.
-#' @param device Where prediction runs. "auto" (the default) picks CUDA, then MPS, then the CPU, and is resolved each time the model predicts. "cpu", "cuda", "cuda:<n>" and "mps" force a device.
-#' @param batch_size Number of test observations processed at once. NULL (the default) picks one from the memory budget in `options(torchdann.memory_budget)`, which defaults to 4e9 bytes on CUDA and 1e9 bytes elsewhere.
-#' @return An S3 class of type torch_dann.
+#' @param device Where prediction runs. `"auto"` (the default) selects CUDA,
+#'   then MPS, then the CPU, and is resolved each time the model predicts.
+#'   `"cpu"`, `"cuda"`, `"cuda:<n>"`, and `"mps"` request a specific backend.
+#' @param batch_size Number of test observations processed at once. `NULL` (the
+#'   default) chooses a size from the memory budget in
+#'   `options(torchdann.memory_budget)`, which defaults to 4e9 bytes on CUDA and
+#'   1e9 bytes elsewhere.
+#' @return An S3 class of type `torch_dann`.
 #' @details
-#' This is a torch implementation of Hastie and Tibshirani's [Discriminant Adaptive Nearest Neighbor Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf). It uses the same method as `dann::dann()`,
-#' with the same arguments and defaults, but processes test observations in batches on the CPU or a GPU. Compared to dann, speed is prioritized. Float32 is used instead of float64. Ties or broken differently.
+#' This is an implementation of Hastie and Tibshirani's
+#' [Discriminant Adaptive Nearest Neighbor
+#' Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf).
+#'
+#' It uses the same modeling arguments and defaults as `dann::dann()`, plus
+#' `device` and `batch_size`, and processes test observations in batches with
+#' torch on a CPU or GPU. Most computation uses float32. Numerically sensitive
+#' steps use float64, except on MPS, which does not support it. Distance ties
+#' can be resolved differently from `dann`.
 #' @export
 dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                  device = "auto", batch_size = NULL) {
@@ -94,6 +108,7 @@ dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50),
 #' @inheritParams dann
 #' @param x An object for which no `dann()` method exists.
 #' @inherit dann return
+#' @inherit dann details
 #' @export
 dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                          device = "auto", batch_size = NULL, ...) {
@@ -169,7 +184,7 @@ dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) / 5),
 #' @inherit dann title
 #' @inheritParams dann
 #' @param formula A formula specifying the outcome and predictors. For example, Y ~ X1 + X2.
-#' @param data A data frame containing the variables in `formula`.
+#' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit dann return
 #' @inherit dann details
 #' @examples
@@ -201,7 +216,7 @@ dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor(nro
 #' @inherit dann title
 #' @inheritParams dann
 #' @param x A recipe from the recipes package.
-#' @param data A data frame containing the variables in the recipe.
+#' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit dann return
 #' @inherit dann details
 #' @examples
@@ -290,13 +305,13 @@ forge_predictors <- function(new_data, blueprint) {
 }
 
 #' @inherit dann title
-#' @param object A fitted model of class torch_dann.
+#' @param object A fitted model of class `torch_dann`.
 #' @param new_data A data frame or matrix of predictors to score.
 #' @param type Type of prediction. One of "class" or "prob".
 #' @param ... Not used.
 #' @param device,batch_size Override the values stored on the model for this
-#'   call only. NULL (the default) uses the stored values.
-#' @return A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+#'   call only. `NULL` (the default) uses the stored values.
+#' @return A data frame of predicted classes or class probabilities. Adheres to tidymodels standards.
 #' @inherit dann details
 #' @importFrom stats predict
 #' @examples
@@ -306,7 +321,7 @@ forge_predictors <- function(new_data, blueprint) {
 #'   library(mlbench)
 #'   library(dplyr)
 #'
-#'   dann_set_threads(2) # cran thread limit
+#'   dann_set_threads(2) # CRAN thread limit
 #'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>

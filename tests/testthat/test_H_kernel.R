@@ -1,5 +1,5 @@
 # torchdann's own kernel tests: batching, memory, numerical paths, devices
-# and serialization. Nothing here calls dann.
+# and serialization.
 ###############################################
 # Kernel invariances and edge cases
 ###############################################
@@ -27,6 +27,24 @@ test_that("memory budget sets the automatic batch size", {
   old <- options(torchdann.memory_budget = 123)
   on.exit(options(old))
   expect_equal(memory_budget(torch::torch_device("cpu")), 123)
+})
+
+test_that("an invalid memory budget errors", {
+  skip_if_no_torch()
+  old <- options(torchdann.memory_budget = NULL)
+  on.exit(options(old))
+  cpu <- torch::torch_device("cpu")
+  bad <- list("1e9", NA, NaN, Inf, 0, -1, TRUE, c(1e9, 2e9))
+  for (value in bad) {
+    options(torchdann.memory_budget = value)
+    expect_error(memory_budget(cpu), "torchdann.memory_budget", label = deparse(value))
+  }
+
+  d <- make_blobs(200, 3, 2, seed = 22)
+  options(torchdann.memory_budget = NULL)
+  m <- dann(d$x[1:150, ], d$y[1:150], device = "cpu")
+  options(torchdann.memory_budget = "1e9")
+  expect_error(predict(m, d$x[151:200, ]), "torchdann.memory_budget")
 })
 
 test_that("GEMM and difference-tensor distances agree", {
@@ -134,6 +152,36 @@ test_that("unavailable devices error clearly", {
   d <- make_blobs(100, 2, 2)
   m <- dann(d$x, d$y, device = "cuda")
   expect_error(predict(m, d$x), "CUDA is not available")
+})
+
+test_that("device = 'mps' errors when MPS is unavailable", {
+  skip_if_no_torch()
+  skip_if(mps_available())
+  d <- make_blobs(100, 2, 2)
+  m <- dann(d$x, d$y, device = "mps")
+  expect_error(predict(m, d$x), "MPS is not available")
+})
+
+# Runs only on an Apple GPU that torch can see. MPS has no float64, so the
+# float64 steps run in float32 there: compare like the dann comparison does,
+# by the share of rows whose probabilities agree within 1e-4.
+test_that("MPS matches CPU", {
+  skip_on_cran()
+  skip_if_no_mps()
+  d <- make_blobs(700, 6, 4, seed = 25)
+  test <- d$x[501:700, ]
+  m <- dann(d$x[1:500, ], d$y[1:500], device = "cpu")
+  expect_gte(prob_match_share(predict(m, test, "prob", device = "mps"), predict(m, test, "prob")), 0.999)
+
+  s <- sub_dann(d$x[1:500, ], d$y[1:500], numDim = 3, device = "cpu")
+  expect_gte(prob_match_share(predict(s, test, "prob", device = "mps"), predict(s, test, "prob")), 0.999)
+
+  w <- make_blobs(500, 40, 3, seed = 27)
+  m <- dann(w$x[1:400, ], w$y[1:400], device = "cpu")
+  expect_gte(
+    prob_match_share(predict(m, w$x[401:500, ], "prob", device = "mps"), predict(m, w$x[401:500, ], "prob")),
+    0.999
+  )
 })
 
 test_that("CUDA matches CPU", {

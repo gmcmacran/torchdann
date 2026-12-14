@@ -6,7 +6,7 @@
 \alias{torchdann-package}
 \title{torchdann: Discriminant Adaptive Nearest Neighbor Classification with 'torch'}
 \description{
-Discriminant Adaptive Nearest Neighbor Classification and its subspace variant from Hastie and Tibshirani (1996) \url{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf}, implemented in 'torch'. Prediction is batched over test observations and runs on the CPU or a GPU.
+Discriminant Adaptive Nearest Neighbor Classification is a variation of k nearest neighbors where the shape of the neighborhood is data driven. The neighborhood is elongated along class boundaries and shrunk in the orthogonal direction. This package implements dann and sub_dann from Hastie (1996) \url{https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf} using 'torch'. Prediction is batched over test observations and can run on a CPU or GPU.
 }
 \seealso{
 Useful links:

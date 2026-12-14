@@ -77,9 +77,11 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
   # Checked before fpc::ncoord() runs, which otherwise fails with a less
   # helpful match.arg() error.
   validate_subspace_args(weighted, sphere)
+  check_fit_data(processed)
 
   predictors <- as.matrix(processed$predictors)
   hardhat::validate_predictors_are_numeric(predictors)
+  check_finite_predictors(predictors)
 
   outcomes <- processed$outcomes[[1]]
   hardhat::validate_outcomes_are_univariate(outcomes)
@@ -112,24 +114,24 @@ sub_dann_bridge <- function(processed, k, neighborhood_size, epsilon, weighted, 
 #################
 # User interface
 #################
-#' @title Discriminant Adaptive Nearest Neighbor With Subspace Reduction, with torch
+#' @title Discriminant Adaptive Nearest Neighbor With Subspace Reduction
 #' @inheritParams dann
 #' @param weighted Should the between class covariance matrices be weighted? FALSE matches the publication. Passed to [fpc::ncoord()].
 #' @param sphere Type of covariance matrix used to sphere the data. One of "mcd", "mve", "classical", or "none". Passed to [fpc::ncoord()].
-#' @param numDim Dimension of subspace used by dann. See [fpc::ncoord()] for details.
-#' @return An S3 class of type torch_sub_dann.
+#' @param numDim Number of dimensions in the subspace dann is fit on. [graph_eigenvalues()] helps choose a value.
+#' @return An S3 class of type `torch_sub_dann`.
 #' @details
-#' `sub_dann()` runs [dann()] in a lower dimensional subspace. At fit time,
-#' [fpc::ncoord()] finds discriminant coordinates: directions ordered by how
-#' well they separate the classes across local neighborhoods. Prediction
-#' projects the training and test data onto the first `numDim` of them and
-#' classifies there exactly as [dann()] does. This helps when many predictors
-#' carry no class information.
+#' An implementation of Hastie and Tibshirani's sub-dann in section 4.1 of
+#' [Discriminant Adaptive Nearest Neighbor
+#' Classification](https://web.stanford.edu/~hastie/Papers/dann_IEEE.pdf).
 #'
-#' To choose `numDim` before fitting, call [graph_eigenvalues()] with the same
-#' neighborhood_size, weighted and sphere, and keep the directions before the
-#' eigenvalues level off. A fitted model stores the same eigenvalues in
-#' `model$subspace$ev`.
+#' dann's performance suffers when unrelated variables are included in the model. sub_dann first
+#' projects the predictors onto a lower dimensional subspace found by [fpc::ncoord()] and then fits
+#' dann on that subspace. Simulations show sub_dann generally performs better in this scenario.
+#'
+#' This implementation finds the subspace at fit time and calls the torch DANN
+#' kernel directly at prediction time. A fitted model stores the eigenvalues
+#' used to choose `numDim` in `model$subspace$ev`.
 #'
 #' With `sphere = "mcd"` or `"mve"` the sphering is random, so call
 #' [set.seed()] before fitting for reproducible results.
@@ -144,6 +146,7 @@ sub_dann <- function(x, ..., k = 5, neighborhood_size = max(floor(nrow(x) / 5), 
 #' @inheritParams sub_dann
 #' @param x An object for which no `sub_dann()` method exists.
 #' @inherit sub_dann return
+#' @inherit sub_dann details
 #' @export
 sub_dann.default <- function(x, k = 5, neighborhood_size = max(floor(nrow(x) / 5), 50), epsilon = 1,
                              weighted = FALSE, sphere = "mcd", numDim = ceiling(ncol(x) / 2),
@@ -222,7 +225,7 @@ sub_dann.matrix <- function(x, y, k = 5, neighborhood_size = max(floor(nrow(x) /
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
 #' @param formula A formula specifying the outcome and predictors. For example, Y ~ X1 + X2.
-#' @param data A data frame containing the variables in `formula`.
+#' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
 #' @examples
@@ -255,7 +258,7 @@ sub_dann.formula <- function(formula, data, k = 5, neighborhood_size = max(floor
 #' @inherit sub_dann title
 #' @inheritParams sub_dann
 #' @param x A recipe from the recipes package.
-#' @param data A data frame containing the variables in the recipe.
+#' @param data A data frame containing the variables in `formula` or in the recipe.
 #' @inherit sub_dann return
 #' @inherit sub_dann details
 #' @examples
@@ -292,8 +295,8 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #################
 #' @inherit sub_dann title
 #' @inheritParams predict.torch_dann
-#' @param object A fitted model of class torch_sub_dann.
-#' @return A tibble of predicted classes or class probabilities. Adheres to tidymodels standards.
+#' @param object A fitted model of class `torch_sub_dann`.
+#' @return A data frame of predicted classes or class probabilities. Adheres to tidymodels standards.
 #' @inherit sub_dann details
 #' @examples
 #' \donttest{
@@ -302,7 +305,7 @@ sub_dann.recipe <- function(x, data, k = 5, neighborhood_size = max(floor(nrow(d
 #'   library(mlbench)
 #'   library(dplyr)
 #'
-#'   dann_set_threads(2) # cran thread limit
+#'   dann_set_threads(2) # CRAN thread limit
 #'
 #'   set.seed(1)
 #'   train <- mlbench.circle(300, 2) |>
