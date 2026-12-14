@@ -8,3 +8,4 @@
 ^CLAUDE\.md$
 ^bench$
 ^codecov\.yml$
+^cran-comments\.md$
