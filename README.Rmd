@@ -260,3 +260,7 @@ predict(model, test, type = "prob", device = "cpu", batch_size = 256)
 
 On the CPU, `dann_set_threads()` controls torch's global intra-operation thread
 pool. It does not affect GPU prediction.
+
+## Tidymodels
+
+The [tidydann](https://CRAN.R-project.org/package=tidydann) package adds this package to the tidymodels ecosystem. Consider tidymodels for model tuning and metric calculations.
