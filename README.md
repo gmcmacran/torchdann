@@ -238,7 +238,6 @@ dann_model <- dann(
 
 # Choose numDim from the large eigenvalues.
 # Keep weighted, sphere, and neighborhood_size consistent with graph_eigenvalues().
-# sphere = "mcd" is random, so reuse the seed to obtain the same subspace.
 set.seed(1)
 sub_dann_model <- sub_dann(
   formula = Y ~ X1 + X2 + U1 + U2 + U3 + U4 + U5,
@@ -302,3 +301,9 @@ predict(model, test, type = "prob", device = "cpu", batch_size = 256)
 
 On the CPU, `dann_set_threads()` controls torch’s global intra-operation
 thread pool. It does not affect GPU prediction.
+
+## Tidymodels
+
+The [tidydann](https://CRAN.R-project.org/package=tidydann) package adds
+this package to the tidymodels ecosystem. Consider tidymodels for model
+tuning and metric calculations.
